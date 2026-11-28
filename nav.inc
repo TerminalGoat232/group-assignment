@@ -11,8 +11,9 @@
   function renderNav($nv_elem, $get_cpage, $set_cpage){
     foreach ($nv_elem as $nE => $title) {
       // Set the current page highlight
-      echo "<a href={$nE} {($set_cpage) ? $nE === $get_cpage: ''}>";
-      echo "{$title}</a>";
+      $cpage_attr = ($nE === $get_cpage) ? $set_cpage : '';
+
+      echo "<a href='{$nE}' {$cpage_attr}>{$title}</a>\n";
     }
   }
 ?>
