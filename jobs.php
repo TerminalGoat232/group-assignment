@@ -10,15 +10,7 @@
   </head>
   <body id="top">
     <header>    
-      <nav>
-        <a class="logo-lnk" href="index.html">
-          <img class="logo" src="images/logo_1.png" alt="Company Logo">
-        </a>
-        <a href="index.html">Home</a>
-        <a href="about.html">About us</a>
-        <a href="apply.html">Join us</a>
-        <a href="jobs.html" aria-current="page">Jobs</a>
-      </nav>
+      <?php include_once 'nav.inc' ?>
     </header>
 
     <main>
@@ -189,13 +181,9 @@
     <a href="#top" class="to-top-button styled-submit">↑</a>
 
     <!-- The page's footer-->
-
-    <footer>
-      <a href="https://student-team-axpqzj74.atlassian.net/jira/software/projects/AWPP1G/boards/3?filter=&groupBy=none&atlOrigin=eyJpIjoiYjA0ZmYyMjYyY2RlNGM4ZmJhZjhlZjhlYjU2NjVkNWEiLCJwIjoiaiJ9">Jira Project</a> |
-      <a href="https://github.com/terminalgoat232/group-assignment">GitHub</a> |
-      <a href="mailto:info@susnium.com">info@susnium.com</a>
-      <p> &copy 2026 Susnium Electric Company </p>
-    </footer>
+    <?php 
+        include 'footer.inc'
+    ?> 
   </body>
 
 </html>
