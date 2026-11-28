@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Jobs Opening | Susnium Clean Energy (Group G03)</title>
-    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link href="css/styles.css" rel="stylesheet">
-    <link href="css/jobs.css" rel="stylesheet">
+
+    <?php
+      $description = "COS10026 Web Technology Project - Find your suitable career now!";
+      include_once "header.inc"
+    ?>
+
   </head>
   <body id="top">
     <header>    
