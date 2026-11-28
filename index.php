@@ -7,52 +7,51 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home | Susnium Clean Energy (Group G03)</title>
-    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link href="css/styles.css" rel="stylesheet">
-  
-  <!-- embedded CSS -->
-  <style>   
-    p {
-      color: var(--ef-fg);
-    }
 
-    li .nf {
-      font-size: 5.875em;
-      padding: 0.5em;
-      border-radius:25px; 
-      transition: color 0.5s ease;
-    }
-    
-    body:has(.nf-md-wind_power_outline:hover) .wind-txt {
-      color: var(--ef-cyan);
-      font-weight: 600;
-      transition: color 0.3s ease;
-    }
+    <?php
+      $description = "COS10026 Web Technology Project - Your sustainable solution.";
+      include_once "header.inc"
+    ?>
+    <!-- embedded CSS -->
+    <style>   
+      p {
+        color: var(--ef-fg);
+      }
 
-    body:has(.nf-md-solar_power_variant_outline:hover) .rt-sol-txt {
-      color: var(--ef-orange);
-      font-weight: 600;
-    }
-    
-    body:has(.nf-md-waterfall:hover) .water-txt {
-      color: var(--ef-blue);
-      font-weight: 600;
+      li .nf {
+        font-size: 5.875em;
+        padding: 0.5em;
+        border-radius:25px; 
+        transition: color 0.5s ease;
+      }
+      
+      body:has(.nf-md-wind_power_outline:hover) .wind-txt {
+        color: var(--ef-cyan);
+        font-weight: 600;
+        transition: color 0.3s ease;
+      }
 
-    }
+      body:has(.nf-md-solar_power_variant_outline:hover) .rt-sol-txt {
+        color: var(--ef-orange);
+        font-weight: 600;
+      }
+      
+      body:has(.nf-md-waterfall:hover) .water-txt {
+        color: var(--ef-blue);
+        font-weight: 600;
 
-    body:has(.nf-fae-atom:hover) .nu-txt {
-      color: var(--ef-green);
-      font-weight: 600;
+      }
 
-    }
-    li .nf:hover {
-      color:var(--ef-bg2);
-    }
+      body:has(.nf-fae-atom:hover) .nu-txt {
+        color: var(--ef-green);
+        font-weight: 600;
 
-  </style>
+      }
+      li .nf:hover {
+        color:var(--ef-bg2);
+      }
+
+    </style>
   </head>
   <body>
     <header>
