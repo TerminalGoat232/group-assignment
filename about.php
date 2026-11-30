@@ -3,7 +3,8 @@ $members = [];
 try {
     require __DIR__ . '/settings.php';
     $members = $connection->query(
-        'SELECT stu_id, name, role, quote, contributions FROM about ORDER BY mem_id'
+        'SELECT stu_id, name, role, quote, contributions, hometown, dreamjob,
+                fav_coding_snack, fact_hobby FROM about ORDER BY mem_id'
     )->fetch_all(MYSQLI_ASSOC);
     $connection->close();
 } catch (mysqli_sql_exception $error) {
@@ -176,46 +177,19 @@ function escapeAboutText(string $text): string
             </tr>
           </thead>
           <tbody id="fun-facts-tbody">
-            <tr>
-              <th scope="row">Nguyen Le Quoc Bao</th>
-              <td><span class="code-badge">106245001</span></td>
-              <td>Hue, Viet Nam</td>
-              <td>Not sure...</td>
-              <td>Plain water, chips</td>
-              <td>I have 2 guinea pigs</td>
-            </tr>
-            <tr>
-              <th scope="row">Dang Nhat Minh</th>
-              <td><span class="code-badge">106671774</span></td>
-              <td>Quy Nhon, Viet Nam</td>
-              <td>None</td>
-              <td>Chocolate</td>
-              <td>I have 4 cats</td>
-            </tr>
-            <tr>
-              <th scope="row">Nguyen Huy Thanh</th>
-              <td><span class="code-badge">106216227</span></td>
-              <td>Da Nang, Viet Nam</td>
-              <td>Senior Software Engineer</td>
-              <td>Tap Water</td>
-              <td>Playing games when there is nothing to do</td>
-            </tr>
-            <tr>
-              <th scope="row">Nguyen Phuong Anh</th>
-              <td><span class="code-badge">106249320</span></td>
-              <td>Quang Binh, Viet Nam</td>
-              <td>Coder</td>
-              <td>Milktea and snacks</td>
-              <td>Shopping</td>
-            </tr>
-            <tr>
-              <th scope="row">Truong Hoang Dat</th>
-              <td><span class="code-badge">106367141</span></td>
-              <td>Da Nang, Viet Nam</td>
-              <td>Coder AI Development</td>
-              <td>Milktea and Python</td>
-              <td>Coding</td>
-            </tr>
+            <?php foreach ($members as $member): ?>
+              <tr>
+                <th scope="row"><?= escapeAboutText($member['name']) ?></th>
+                <td><span class="code-badge"><?= escapeAboutText($member['stu_id']) ?></span></td>
+                <td><?= escapeAboutText($member['hometown']) ?></td>
+                <td><?= escapeAboutText($member['dreamjob']) ?></td>
+                <td><?= escapeAboutText($member['fav_coding_snack']) ?></td>
+                <td><?= escapeAboutText($member['fact_hobby']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+            <?php if (!$members): ?>
+              <tr><td colspan="6">Member fun facts are currently unavailable.</td></tr>
+            <?php endif; ?>
           </tbody>
         </table>
       </div>
