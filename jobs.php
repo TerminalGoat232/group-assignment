@@ -4,7 +4,7 @@
 
     <?php
       $description = "COS10026 Web Technology Project - Find your suitable career now!";
-      include_once "header.inc"
+      include_once "includes/header.inc"
     ?>
 
   </head>
@@ -182,7 +182,7 @@
 
     <!-- The page's footer-->
     <?php 
-        include 'footer.inc'
+        include 'includes/footer.inc'
     ?> 
   </body>
 

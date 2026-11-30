@@ -29,7 +29,7 @@ function escapeAboutText(string $text): string
 <head>
   <?php
     $description = "COS10026 Web Technology Project team profile, member contributions, quotes, and fun facts.";
-    include_once "header.inc"
+    include_once "includes/header.inc"
   ?>
   <!-- Embedded CSS requirement: styles the page subtitle banner -->
   <style>
@@ -258,7 +258,7 @@ function escapeAboutText(string $text): string
 
   <!-- Footer -->
   <?php 
-      include 'footer.inc'
+      include 'includes/footer.inc'
   ?> 
 </body>
 

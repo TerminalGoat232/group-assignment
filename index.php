@@ -10,7 +10,7 @@
 
     <?php
       $description = "COS10026 Web Technology Project - Your sustainable solution.";
-      include_once "header.inc"
+      include_once "includes/header.inc"
     ?>
     <!-- embedded CSS -->
     <style>   
@@ -236,7 +236,7 @@
 
     <!-- The page's footer-->
     <?php 
-        include_once 'footer.inc'
+        include_once 'includes/footer.inc'
     ?> 
   </body>
 </html>

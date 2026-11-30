@@ -3,7 +3,7 @@
   <head>
     <?php
       $description = 'Login';
-      include_once 'header.inc'
+      include_once 'includes/header.inc'
     ?>
     <style>
       
@@ -47,6 +47,6 @@
 
 </form>
     </div>
-    <?php include_once 'footer.inc'?>
+    <?php include_once 'includes/footer.inc'?>
   </body>
 </html>

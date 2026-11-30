@@ -9,7 +9,7 @@
 <body id="top">
 
     <header>
-      <?php include_once 'nav.inc' ?>
+      <?php include_once 'includes/nav.inc' ?>
     </header>
     
     <div class = "bg-overlay">
@@ -143,7 +143,7 @@
 
     <!-- Footer giữ nguyên mẫu chuẩn của nhóm -->
     <?php 
-        include 'footer.inc'
+        include 'includes/footer.inc'
     ?> 
 
 </body>
