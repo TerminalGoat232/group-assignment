@@ -23,28 +23,29 @@
         "Username and password can not be empty!"
       );
 
-      $stmt = $connection->prepare($query);
-      $stmt->bind_param("s", $login_usrname);
-      $stmt->execute();
+      mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+      try {
+        $stmt = $connection->prepare($query);
+        $stmt->bind_param("s", $login_usrname);
+        $stmt->execute();
 
-      $row = $stmt->get_result()->fetch_assoc();
+        $row = $stmt->get_result()->fetch_assoc();
 
-      $stmt->close();
+        $stmt->close();
 
-      if ($row && password_verify($login_passw, $row['password_hash'])) {
+        if ($row && password_verify($login_passw, $row['password_hash'])) {
 
-          session_regenerate_id(true);
-          $_SESSION['logged_in'] = true;
-          $_SESSION['login_username'] = $login_usrname;
-          $_SESSION['last_activity'] = time();
-           
-          header("Location: manage.php");
-          exit();
+            session_regenerate_id(true);
+            $_SESSION['logged_in'] = true;
+            $_SESSION['login_username'] = $login_usrname;
+            $_SESSION['last_activity'] = time();
+             
+            header("Location: manage.php");
+            exit();
 
-      } else {
-        login_fail(
-          'Invalid username or password!'
-        );
+        } else login_fail('Invalid username or password!');
+      } catch(mysqli_sql_exception $e){
+          error_log($e->getMessage());
       }
   }
 

@@ -9,6 +9,7 @@
     header("Location: manage.php");
     exit();
   }
+  
 ?>
 <!DOCTYPE html>
 <html>

@@ -10,13 +10,7 @@ ALTER DATABASE susnium_management
 
 USE susnium_management;
 
-DROP TABLE IF EXISTS eoi, jobs, users, about, skills;
-
-CREATE TABLE skills (
-  skills_ref VARCHAR(20) NOT NULL,
-  skill_name VARCHAR(50) NOT NULL,
-  PRIMARY KEY (skills_ref)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+DROP TABLE IF EXISTS eoi, jobs, users, about, skills, eoi_skills_junc;
 
 CREATE TABLE jobs (
   job_ref VARCHAR(5) NOT NULL,
@@ -32,7 +26,6 @@ CREATE TABLE jobs (
 
 CREATE TABLE eoi (
   EOI_id INT UNSIGNED AUTO_INCREMENT NOT NULL,
-  skills_ref VARCHAR(20) NULL,
   job_ref VARCHAR(5) NOT NULL,
   first_name VARCHAR(40) NOT NULL,
   last_name VARCHAR(40) NOT NULL,
@@ -47,13 +40,33 @@ CREATE TABLE eoi (
   other_skills TEXT NULL,
   status ENUM('New','Current','Final') NOT NULL DEFAULT 'New',
   PRIMARY KEY (EOI_id),
-  CONSTRAINT FK_eoi_skills
-    FOREIGN KEY (skills_ref) REFERENCES skills (skills_ref),
   CONSTRAINT FK_eoi_job
     FOREIGN KEY (job_ref) REFERENCES jobs (job_ref)
     ON UPDATE CASCADE
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE skills (
+  skill_id TINYINT UNSIGNED AUTO_INCREMENT NOT NULL,
+  skill VARCHAR(40),
+  PRIMARY KEY (skill_id)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE eoi_skills_junc(
+  EOI_id INT UNSIGNED NOT NULL,
+  skill_id TINYINT UNSIGNED NOT NULL, 
+  PRIMARY KEY(EOI_id, skill_id),
+  CONSTRAINT FK_eoi_skills_junc_eoi 
+    FOREIGN KEY(EOI_id) REFERENCES eoi (EOI_id)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CONSTRAINT FK_eoi_skills_junc_skill 
+    FOREIGN KEY(skill_id) REFERENCES skills (skill_id)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+);
+
 
 CREATE TABLE about (
   mem_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -79,3 +92,5 @@ CREATE TABLE users (
   PRIMARY KEY (uid),
   UNIQUE KEY unique_names (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+

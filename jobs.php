@@ -91,7 +91,7 @@
               <li>Proficient in English, both written and spoken</li>
             </ol>
             <br>
-            <a href="apply.html" class="apply-link">APPLY FOR THIS POSITION</a>
+            <a href="apply.php" class="apply-link">APPLY FOR THIS POSITION</a>
           </details>
         </section>
 
@@ -129,7 +129,7 @@
               <li>Proficient in at least English and French, both written and spoken.</li>
             </ol>
             <br>
-            <a href="apply.html" class="apply-link">APPLY FOR THIS POSITION</a>
+            <a href="apply.php" class="apply-link">APPLY FOR THIS POSITION</a>
           </details>
         </section>
 
@@ -169,7 +169,7 @@
               <li>Proficient in English, both written and spoken.</li>
             </ol>
             <br>
-            <a href="apply.html" class="apply-link">APPLY FOR THIS POSITION</a>
+            <a href="apply.php" class="apply-link">APPLY FOR THIS POSITION</a>
           </details>
         </section>
 

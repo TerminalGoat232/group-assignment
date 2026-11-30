@@ -39,8 +39,16 @@ $postcode    = clean_input($_POST["postcode"]);
 $email       = clean_input($_POST["email"]);
 $phone       = clean_input($_POST["phone"]);
 $otherskills = clean_input($_POST["otherskills"]);
- 
+
 $skills = $_POST["skills"] ?? [];
+
+// map each skill to a number, remove duplicates, and indexing
+$skills_id = array_values(
+  array_unique(
+    array_map("intval", $skills)
+  )
+);
+
 if (!is_array($skills)) {
     $skills = [];
 }
@@ -106,45 +114,35 @@ if (mb_strlen($otherskills) > 1000) {
 }
 
 // ---- SAVE TO DATABASE ----
-$eoi_number = null;
+$eoi_id = null;
  
 if (empty($errors)) {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     try {
         require_once "settings.php";
- 
-        mysqli_query($connection, "CREATE TABLE IF NOT EXISTS eoi (
-            EOInumber   INT AUTO_INCREMENT PRIMARY KEY,
-            jobref      CHAR(5)      NOT NULL,
-            firstname   VARCHAR(20)  NOT NULL,
-            lastname    VARCHAR(20)  NOT NULL,
-            dob         DATE         NOT NULL,
-            gender      VARCHAR(6)   NOT NULL,
-            street      VARCHAR(40)  NOT NULL,
-            suburb      VARCHAR(40)  NOT NULL,
-            state       VARCHAR(3)   NOT NULL,
-            postcode    CHAR(4)      NOT NULL,
-            email       VARCHAR(100) NOT NULL,
-            phone       VARCHAR(12)  NOT NULL,
-            skills      VARCHAR(100) NOT NULL,
-            otherskills TEXT         NOT NULL,
-            status      ENUM('New', 'Current', 'Final') NOT NULL DEFAULT 'New'
-        ) DEFAULT CHARSET=utf8mb4");
- 
+
         // Prepared statement protects against SQL injection
         $stmt = mysqli_prepare($connection, "INSERT INTO eoi
-            (jobref, firstname, lastname, dob, gender, street, suburb,
-             state, postcode, email, phone, skills, otherskills)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "sssssssssssss",
-            $jobref, $firstname, $lastname, $dob_sql, $gender, $street, $suburb,
-            $state, $postcode, $email, $phone, $skills_text, $otherskills);
+                (job_ref, first_name, last_name, DoB, sex, street_address, suburb_town,
+                 state, postcode, email, phone, other_skills)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "ssssssssssss",
+                $jobref, $firstname, $lastname, $dob_sql, $gender, $street, $suburb,
+                $state, $postcode, $email, $phone, $otherskills);
         mysqli_stmt_execute($stmt);
- 
-        $eoi_number = mysqli_insert_id($connection);
+
+        $eoi_id = mysqli_insert_id($connection);
+
+        $stmt2 = mysqli_prepare($connection, "INSERT INTO eoi_skills_junc (EOI_id, skill_id) VALUES (?, ?)");
+        mysqli_stmt_bind_param($stmt2, "ii", $eoi_id, $skills_id);
+        foreach ($skills_id as $skill_id) {
+            mysqli_stmt_execute($stmt2);
+        }
  
         mysqli_stmt_close($stmt);
+        mysqli_stmt_close($stmt2);
         mysqli_close($connection);
+
     } catch (mysqli_sql_exception $e) {
         error_log($e->getMessage());
         $errors[] = "Sorry, your application could not be saved. Please try again later.";
@@ -169,7 +167,7 @@ if (empty($errors)) {
     <?php if (empty($errors)): ?>
         <h1>Application Received</h1>
         <p>Thank you, <?php echo escape($firstname); ?>.</p>
-        <p>Your EOInumber is <strong><?php echo (int)$eoi_number; ?></strong>.</p>
+        <p>Your EOInumber is <strong><?php echo $eoi_id; ?></strong>.</p>
     <?php else: ?>
         <h1>Application Not Submitted</h1>
         <ul>
