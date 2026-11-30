@@ -45,12 +45,7 @@
               401
             );
           }
-      } 
-  } else { 
-            redirect_login(
-              'You need to login first!',
-              401
-            );
-      }
+      }   
+  } 
 ?>
 
