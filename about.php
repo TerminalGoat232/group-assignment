@@ -45,7 +45,7 @@ function escapeAboutText(string $text): string
 
 <body id="top">
   <header>
-    <?php include_once 'nav.inc' ?>
+    <?php include_once 'includes/nav.inc' ?>
   </header>
 
   <main>

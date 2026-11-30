@@ -3,7 +3,7 @@
 <head>
   <?php
     $description = "COS10026 Web Technology Project - Let us know your potential!";
-    include_once "header.inc"
+    include_once "includes/header.inc"
   ?>
 </head>
 <body id="top">

@@ -57,7 +57,7 @@
     <header>
         <!-- Navigation bar -->
         <?php 
-          include_once 'nav.inc'
+          include_once 'includes/nav.inc'
         ?>
         <!-- Page's hero section -->
         <div class = "bg-overlay">
