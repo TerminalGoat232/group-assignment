@@ -32,57 +32,49 @@
     </div>  
 
     <main>
-        <form action="https://mercury.swin.edu.au/it000000/formtest.php" method="post">
-            
+            <!-- All validation moved to process_eoi.php --!>
+            <form action="process_eoi.php" method="post" novalidate>
+
             <div class="form-group">
                 <label for="jobref">Job Reference Number:</label>
-                <input type="text" id="jobref" name="jobref" pattern="[A-Za-z0-9]{5}" maxlength="5"
-                    title="Exactly 5 letters or numbers" required>
-                <span class="error-msg">Must be exactly 5 letters or numbers (e.g. AB123).</span>
+                <input type="text" id="jobref" name="jobref" placeholder="5 letters or numbers, e.g. AB123">
             </div>
-
+ 
             <div class="form-group">
                 <label for="firstname">First Name:</label>
-                <input type="text" id="firstname" name="firstname" maxlength="20" pattern="[A-Za-z\s]+"
-                    title="Letters and spaces only" required>
-                <span class="error-msg">Letters and spaces only, up to 20 characters.</span>
+                <input type="text" id="firstname" name="firstname" placeholder="Up to 20 letters">
             </div>
-
+ 
             <div class="form-group">
                 <label for="lastname">Last Name:</label>
-                <input type="text" id="lastname" name="lastname" maxlength="20" pattern="[A-Za-z\s]+"
-                    title="Letters and spaces only" required>
-                <span class="error-msg">Letters and spaces only, up to 20 characters.</span>
+                <input type="text" id="lastname" name="lastname" placeholder="Up to 20 letters">
             </div>
-
+ 
             <div class="form-group">
                 <label for="dob">Date of Birth:</label>
-                <input type="date" id="dob" name="dob" max="2008-12-31" min="1940-01-01" required>
-                <span class="error-msg">Please enter a valid date of birth.</span>
+                <input type="text" id="dob" name="dob" placeholder="dd/mm/yyyy">
             </div>
-
+ 
             <fieldset>
                 <legend>Gender</legend>
-                <label><input type="radio" name="gender" value="male" required> Male</label>
-                <label><input type="radio" name="gender" value="female" required> Female</label>
-                <label><input type="radio" name="gender" value="other" required> Other</label>
+                <label><input type="radio" name="gender" value="male"> Male</label>
+                <label><input type="radio" name="gender" value="female"> Female</label>
+                <label><input type="radio" name="gender" value="other"> Other</label>
             </fieldset>
-
+ 
             <div class="form-group">
                 <label for="street">Street Address:</label>
-                <input type="text" id="street" name="street" maxlength="40" required>
-                <span class="error-msg">Street address is required (max 40 characters).</span>
+                <input type="text" id="street" name="street" placeholder="Up to 40 characters">
             </div>
-
+ 
             <div class="form-group">
                 <label for="suburb">Suburb / Town:</label>
-                <input type="text" id="suburb" name="suburb" maxlength="40" required>
-                <span class="error-msg">Suburb or town is required (max 40 characters).</span>
+                <input type="text" id="suburb" name="suburb" placeholder="Up to 40 characters">
             </div>
-
+ 
             <div class="form-group">
                 <label for="state">State:</label>
-                <select id="state" name="state" required>
+                <select id="state" name="state">
                     <option value="">Please Select</option>
                     <option value="VIC">VIC</option>
                     <option value="NSW">NSW</option>
@@ -93,29 +85,23 @@
                     <option value="TAS">TAS</option>
                     <option value="ACT">ACT</option>
                 </select>
-                <span class="error-msg">Please choose a state.</span>
             </div>
-
+ 
             <div class="form-group">
                 <label for="postcode">Postcode:</label>
-                <input type="text" id="postcode" name="postcode" pattern="[0-9]{4}" maxlength="4"
-                    inputmode="numeric" title="4 digits, e.g. 3122" required>
-                <span class="error-msg">Postcode must be exactly 4 digits (e.g. 3122).</span>
+                <input type="text" id="postcode" name="postcode" inputmode="numeric" placeholder="4 digits, e.g. 3122">
             </div>
-
+ 
             <div class="form-group">
                 <label for="email">Email Address:</label>
-                <input type="email" id="email" name="email" title="e.g. name@example.com" required>
-                <span class="error-msg">Enter a valid email address (e.g. name@example.com).</span>
+                <input type="text" id="email" name="email" inputmode="email" placeholder="name@example.com">
             </div>
-
+ 
             <div class="form-group">
                 <label for="phone">Phone Number:</label>
-                <input type="tel" id="phone" name="phone" pattern="[0-9]{8,12}" inputmode="numeric"
-                    title="8 to 12 digits, no spaces" required>
-                <span class="error-msg">Phone must be 8 to 12 digits, with no spaces or symbols.</span>
+                <input type="text" id="phone" name="phone" inputmode="numeric" placeholder="8 to 12 digits, no spaces">
             </div>
-
+ 
             <fieldset>
                 <legend>Skill List</legend>
                 <label><input type="checkbox" name="skills[]" value="Software"> Software</label>
@@ -124,24 +110,23 @@
                 <label><input type="checkbox" name="skills[]" value="Multilingual"> Multilingual</label>
                 <label><input type="checkbox" name="skills[]" value="Managing"> Managing</label>
             </fieldset>
-
+ 
             <div class="form-group">
                 <label for="otherskills">Other Skills:</label>
                 <textarea id="otherskills" name="otherskills" rows="4"></textarea>
             </div>
-
+ 
             <div class="button-group">
                 <input type="submit" value="Apply">
                 <input type="reset" value="Reset">
             </div>
-
-        </form>
-    </main>
+ 
+        </form>    </main>
 
     <!-- To top button -->
     <a href="#top" class="to-top-button styled-submit">↑</a>
 
-    <!-- Footer giữ nguyên mẫu chuẩn của nhóm -->
+    <!-- Footer -->
     <?php 
         include 'includes/footer.inc'
     ?> 
