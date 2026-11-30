@@ -1,19 +1,22 @@
 <?php
-require_once __DIR__ . '/settings.php';
-
 $members = [];
 try {
-    $database = connectDatabase();
-    $members = $database->query(
-        'SELECT student_id, member_name, member_role, project_one, project_two,
-                quote_language_code, quote_language, quote_native, quote_translation
-         FROM about
-         ORDER BY display_order, student_id'
+    require __DIR__ . '/settings.php';
+    $members = $connection->query(
+        'SELECT stu_id, name, role, quote, contributions FROM about ORDER BY mem_id'
     )->fetch_all(MYSQLI_ASSOC);
-    $database->close();
+    $connection->close();
 } catch (mysqli_sql_exception $error) {
     error_log('Unable to load About page contributions: ' . $error->getMessage());
 }
+
+$quoteDetails = [
+    '106245001' => ['vi', 'Vietnamese', 'Elite ball knowledge'],
+    '106671774' => ['fr', 'French', 'Where there’s a will, there’s a way'],
+    '106216227' => ['ja', 'Japanese', 'No one has ever changed the world by doing what the world told them to do.'],
+    '106249320' => ['vi', 'Vietnamese', 'Learn, learn more, learn forever'],
+    '106367141' => ['vi', 'Vietnamese', 'Failure is the mother of success.'],
+];
 
 function escapeAboutText(string $text): string
 {
@@ -127,25 +130,27 @@ function escapeAboutText(string $text): string
         <dl class="contributions-dl" id="members-dl">
           <?php foreach ($members as $member): ?>
             <dt>
-              <span class="member-name"><?= escapeAboutText($member['member_name']) ?></span>
-              <span class="code-badge">ID: <?= escapeAboutText($member['student_id']) ?></span>
-              <span class="member-role-tag"><?= escapeAboutText($member['member_role']) ?></span>
+              <span class="member-name"><?= escapeAboutText($member['name']) ?></span>
+              <span class="code-badge">ID: <?= escapeAboutText($member['stu_id']) ?></span>
+              <span class="member-role-tag"><?= escapeAboutText($member['role']) ?></span>
             </dt>
             <dd class="dd-contribution">
-              <strong>Project 1:</strong> <?= escapeAboutText($member['project_one']) ?><br>
-              <strong>Project 2:</strong> <?= escapeAboutText($member['project_two'] ?? 'Pending confirmation.') ?>
+              <?= nl2br(escapeAboutText($member['contributions'])) ?>
             </dd>
+            <?php if (isset($quoteDetails[$member['stu_id']])): ?>
+            <?php [$quoteLanguageCode, $quoteLanguage, $quoteTranslation] = $quoteDetails[$member['stu_id']]; ?>
             <dd class="dd-quote">
               <div class="quote-box">
-                <blockquote class="quote-native" lang="<?= escapeAboutText($member['quote_language_code']) ?>">
-                  <span class="quote-lang-tag"><?= escapeAboutText($member['quote_language']) ?></span>
-                  &ldquo;<span class="quote-native-text"><?= escapeAboutText($member['quote_native']) ?></span>&rdquo;
+                <blockquote class="quote-native" lang="<?= $quoteLanguageCode ?>">
+                  <span class="quote-lang-tag"><?= $quoteLanguage ?></span>
+                  &ldquo;<span class="quote-native-text"><?= escapeAboutText($member['quote']) ?></span>&rdquo;
                 </blockquote>
                 <p class="quote-translation">
-                  <strong>English Translation:</strong> &ldquo;<span class="quote-en-text"><?= escapeAboutText($member['quote_translation']) ?></span>&rdquo;
+                  <strong>English Translation:</strong> &ldquo;<span class="quote-en-text"><?= escapeAboutText($quoteTranslation) ?></span>&rdquo;
                 </p>
               </div>
             </dd>
+            <?php endif; ?>
           <?php endforeach; ?>
         </dl>
       <?php else: ?>

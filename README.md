@@ -3,9 +3,9 @@
 ## Set up the About page in XAMPP
 
 1. Place the project in XAMPP's `htdocs/group-assignment` folder and start Apache and MySQL.
-2. In phpMyAdmin, create a database named `susnium`, select it, and import `about.sql` using the Import tab.
+2. In phpMyAdmin, import `sql/schema.sql` to create the shared `susnium_management` database and its tables, then import `about.sql` to add the About page content.
 3. Open `http://localhost/group-assignment/about.php`.
 
-`settings.php` defaults to the local XAMPP database on `127.0.0.1:3306` with the user `root` and an empty password. To use a different setup, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in the PHP environment as needed.
+The shared `settings.php` connects to `susnium_management` on `127.0.0.1` with the local XAMPP `root` account and an empty password.
 
-Update confirmed contributions in the `about` table using phpMyAdmin. A `NULL` value in `project_two` displays as “Pending confirmation.” Reimporting `about.sql` preserves existing rows. To share updated contributions with fresh installations, update the seed data in `about.sql` too.
+Update confirmed contributions in the `about.contributions` column using phpMyAdmin. Reimporting `about.sql` preserves existing rows. To share updated contributions with fresh installations, update the insert data in `about.sql` too.

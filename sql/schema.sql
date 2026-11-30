@@ -46,7 +46,8 @@ CREATE TABLE eoi (
   postcode CHAR(4) NOT NULL,
   email VARCHAR(100) NOT NULL,	
   phone VARCHAR(12) NOT NULL,
-  other_skills TEXT
+  other_skills TEXT NULL,
+  status ENUM('New', 'Current', 'Final') NOT NULL DEFAULT 'New'
 );
 
 CREATE TABLE about (

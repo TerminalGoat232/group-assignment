@@ -7,7 +7,7 @@
     'apply' => "Apply For a Job",
     'jobs'  => "Jobs Opening"
   ];
-//| Susnium Clean Energy (Group G03)
+
   function renderHeader($tits, $desc){
       global $get_current_page;
       $pg_title = $tits[$get_current_page] . ' | Susnium Clean Energy (Group G03)';

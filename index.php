@@ -236,7 +236,7 @@
 
     <!-- The page's footer-->
     <?php 
-        include 'footer.inc'
+        include_once 'footer.inc'
     ?> 
   </body>
 </html>
