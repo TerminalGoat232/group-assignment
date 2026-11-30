@@ -60,7 +60,7 @@ nav {
   background-color: var(--ef-bg3);
 }
 
-nav a:not(.logo-lnk) {
+nav > a:not(.logo-lnk) {
   padding: 0.6em;
   color: var(--ef-bg-black);
   text-decoration: underline;
@@ -73,14 +73,14 @@ nav a:not(.logo-lnk) {
   font-size:1em; 
 }
 
-nav a:not(.logo-lnk):hover {
+nav > a:not(.logo-lnk):hover {
   border-radius: 5px;
   background-color: var(--ef-bg2);
   color: var(--ef-green);
   text-decoration-color: var(--ef-green);
 }
 
-nav a[aria-current="page"] {
+nav > a[aria-current="page"] {
   color: var(--ef-fg-nav);
   text-decoration-color: var(--ef-fg-nav); 
   font-weight: 520;

@@ -1,16 +1,13 @@
 <?php 
-  $host = 'localhost';
+  $host = '127.0.0.1';
   $db = 'susnium_management';
-  $usr = 'db_admin';
-  $passw = '';
+  $usr = 'root';
+  $passw = ''; 
 
-  mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+  $connection = new mysqli($host, $usr, $passw, $db);
+  $connection->set_charset("utf8mb4");
 
-  try {
-    connection = new mysqli($host, $usr, $passw, $db);
-    connection->set_charset("utf8mb4");
+if ($conn->connect_error) {
+  die("Connection failed: " . $conn->connect_error);
+}
 
-  } catch(mysqli_sql_exception $err) {
-    error_log($err->getMessasge);
-    exit("DB connection failed.");
-  }
