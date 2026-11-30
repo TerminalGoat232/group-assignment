@@ -1,51 +1,57 @@
 <?php
   require_once 'settings.php';
-  session_start(); 
+  session_start();
+
   $usr_pwd_not_empty = isset($_POST['usr'], $_POST['pwd']);
   $logged_in = !empty($_SESSION['logged_in']);
   
-  function redirect_login($msg, $status) {
-    $err_q = http_build_query(
-      [
-        'message' => $msg,
-        'status'  => $status
-      ]
-    );
+  function login_fail($msg, $usr = '') {
+    $_SESSION['login_err_msg'] = $msg;
+    $_SESSION['login_username'] = $usr;
 
-    header("Location: login.php?{$err_q}");
+    header("Location: login.php");
     exit();
   }
-  
-  if ($logged_in) {
-      if ($usr_pwd_not_empty) {
-          $query = "SELECT password_hash FROM users WHERE username = ?";
-          $login_usrname = trim($_POST["usr"]);
-          $login_passw = trim($_POST["pwd"]);
 
-          $stmt = $connection->prepare($query);
-          $stmt->bind_param("s", $login_usrname);
-          $stmt->execute();
+  if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-          $result = $stmt->get_result();
-          $row = $result->fetch_assoc();
-          $stmt->close();
+      $query = "SELECT password_hash FROM users WHERE username = ?";
+      $login_usrname = trim($_POST["usr"] ?? '');
+      $login_passw = $_POST["pwd"] ?? '';
 
-          if ($row && password_verify($login_passw, $row['password_hash'])) {
+      if ($login_usrname === '' && $login_passw === '') login_fail(
+        "Username and password can not be empty!"
+      );
 
-              $_SESSION['logged_in'] = true;
-              $_SESSION['username'] = $login_usrname;
-              
-              header("Location: manage.php");
-              exit();
+      $stmt = $connection->prepare($query);
+      $stmt->bind_param("s", $login_usrname);
+      $stmt->execute();
 
-              
-          } else {
-            redirect_login(
-              'Invalid username or password!',
-              401
-            );
-          }
-      }   
-  } 
+      $row = $stmt->get_result()->fetch_assoc();
+
+      $stmt->close();
+
+      if ($row && password_verify($login_passw, $row['password_hash'])) {
+
+          session_regenerate_id(true);
+          $_SESSION['logged_in'] = true;
+          $_SESSION['login_username'] = $login_usrname;
+          $_SESSION['last_activity'] = time();
+           
+          header("Location: manage.php");
+          exit();
+
+      } else {
+        login_fail(
+          'Invalid username or password!'
+        );
+      }
+  }
+
+  if (!$logged_in) {
+      header("Location: login.php");
+      exit();
+  }
+
 ?>
 

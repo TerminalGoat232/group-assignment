@@ -1,3 +1,15 @@
+<?php
+  session_start();
+  $error_msg  = $_SESSION['login_err_msg'] ?? '';
+  $usr_val = $_SESSION['login_username'] ?? '';
+  unset($_SESSION['login_err_msg'], $_SESSION['login_username']);
+
+  // To admin page instantly if already logged in
+  if (!empty($_SESSION['logged_in'])) {
+    header("Location: manage.php");
+    exit();
+  }
+?>
 <!DOCTYPE html>
 <html>
   <head>
@@ -19,9 +31,8 @@
         <input 
             type="text" 
             placeholder="Your account username" 
-            name="usr" 
-            required
-        /> 
+            name="usr"
+        />
         <br>
         <label for="pwd" class="form-label">
           Password
@@ -30,7 +41,7 @@
             type="text" 
             placeholder="Your account password" 
             name="pwd" 
-            required
+            
         />
         <br> 
         <button type="submit" class="login-confirm">
@@ -38,11 +49,11 @@
         </button> 
       </form>
       <br>
+      <?= $_SESSION['logged_in'] ?>
       <div class="login-err-box">
-        <p> 
-          <?php 
-            echo htmlspecialchars($_GET['message'] ?? null);
-          ?>
+        <p>
+          <?= htmlspecialchars($error_msg); ?>
+        </p> 
       </div>
 
 </form>
