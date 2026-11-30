@@ -1,3 +1,28 @@
+<?php
+$members = [];
+try {
+    require __DIR__ . '/settings.php';
+    $members = $connection->query(
+        'SELECT stu_id, name, role, quote, contributions FROM about ORDER BY mem_id'
+    )->fetch_all(MYSQLI_ASSOC);
+    $connection->close();
+} catch (mysqli_sql_exception $error) {
+    error_log('Unable to load About page contributions: ' . $error->getMessage());
+}
+
+$quoteDetails = [
+    '106245001' => ['vi', 'Vietnamese', 'Elite ball knowledge'],
+    '106671774' => ['fr', 'French', 'Where there’s a will, there’s a way'],
+    '106216227' => ['ja', 'Japanese', 'No one has ever changed the world by doing what the world told them to do.'],
+    '106249320' => ['vi', 'Vietnamese', 'Learn, learn more, learn forever'],
+    '106367141' => ['vi', 'Vietnamese', 'Failure is the mother of success.'],
+];
+
+function escapeAboutText(string $text): string
+{
+    return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -101,107 +126,36 @@
     <section class="about-section" aria-labelledby="contributions-heading">
       <h2 class="sv-label" id="contributions-heading">Member Contributions &amp; Multilingual Quotes</h2>
 
-      <dl class="contributions-dl" id="members-dl">
-        <dt>
-          <span class="member-name">Nguyen Le Quoc Bao</span>
-          <span class="code-badge">ID: 106245001</span>
-          <span class="member-role-tag">Leader</span>
-        </dt>
-        <dd class="dd-contribution">
-          <strong>Contributions:</strong> Responsible for designing the main page (<code>index.html</code>), managing the overall CSS, and reviewing pull requests.
-        </dd>
-        <dd class="dd-quote">
-          <div class="quote-box">
-            <blockquote class="quote-native" lang="vi">
-              <span class="quote-lang-tag">Vietnamese</span>
-              &ldquo;<span class="quote-native-text">Kiến thức b&oacute;ng tinh nhuệ</span>&rdquo;
-            </blockquote>
-            <p class="quote-translation">
-              <strong>English Translation:</strong> &ldquo;<span class="quote-en-text">Elite ball knowledge</span>&rdquo;
-            </p>
-          </div>
-        </dd>
-
-        <dt>
-          <span class="member-name">Dang Nhat Minh</span>
-          <span class="code-badge">ID: 106671774</span>
-          <span class="member-role-tag">Developer</span>
-        </dt>
-        <dd class="dd-contribution">
-          <strong>Contributions:</strong> Implemented the <code>jobs.html</code> page, its CSS styling, and provided feedback to teammates.
-        </dd>
-        <dd class="dd-quote">
-          <div class="quote-box">
-            <blockquote class="quote-native" lang="fr">
-              <span class="quote-lang-tag">French</span>
-              &ldquo;<span class="quote-native-text">Vouloir c&rsquo;est pouvoir</span>&rdquo;
-            </blockquote>
-            <p class="quote-translation">
-              <strong>English Translation:</strong> &ldquo;<span class="quote-en-text">Where there&rsquo;s a will, there&rsquo;s a way</span>&rdquo;
-            </p>
-          </div>
-        </dd>
-
-        <dt>
-          <span class="member-name">Nguyen Huy Thanh</span>
-          <span class="code-badge">ID: 106216227</span>
-          <span class="member-role-tag">Developer</span>
-        </dt>
-        <dd class="dd-contribution">
-          <strong>Contributions:</strong> Implemented the <code>about.html</code> page and its CSS layout.
-        </dd>
-        <dd class="dd-quote">
-          <div class="quote-box">
-            <blockquote class="quote-native" lang="ja">
-              <span class="quote-lang-tag">Japanese</span>
-              &ldquo;<span class="quote-native-text">世界に言われた通りのことをして、世界を変えた者などいない。</span>&rdquo;
-            </blockquote>
-            <p class="quote-translation">
-              <strong>English Translation:</strong> &ldquo;<span class="quote-en-text">No one has ever changed the world by doing what the world told them to do.</span>&rdquo;
-            </p>
-          </div>
-        </dd>
-
-        <dt>
-          <span class="member-name">Nguyen Phuong Anh</span>
-          <span class="code-badge">ID: 106249320</span>
-          <span class="member-role-tag">Developer (apply.html)</span>
-        </dt>
-        <dd class="dd-contribution">
-          <strong>Contributions:</strong> Implemented the job application form page (<code>apply.html</code>).
-        </dd>
-        <dd class="dd-quote">
-          <div class="quote-box">
-            <blockquote class="quote-native" lang="vi">
-              <span class="quote-lang-tag">Vietnamese</span>
-              &ldquo;<span class="quote-native-text">Học, học nữa, học m&atilde;i</span>&rdquo;
-            </blockquote>
-            <p class="quote-translation">
-              <strong>English Translation:</strong> &ldquo;<span class="quote-en-text">Learn, learn more, learn forever</span>&rdquo;
-            </p>
-          </div>
-        </dd>
-
-        <dt>
-          <span class="member-name">Truong Hoang Dat</span>
-          <span class="code-badge">ID: 106367141</span>
-          <span class="member-role-tag">Coder Page (apply.html)</span>
-        </dt>
-        <dd class="dd-contribution">
-          <strong>Contributions:</strong> Coded and styled the <code>apply.html</code> page color scheme and added visual images.
-        </dd>
-        <dd class="dd-quote">
-          <div class="quote-box">
-            <blockquote class="quote-native" lang="vi">
-              <span class="quote-lang-tag">Vietnamese</span>
-              &ldquo;<span class="quote-native-text">Kh&ocirc;ng bao giờ bỏ cuộc (Never give up)</span>&rdquo;
-            </blockquote>
-            <p class="quote-translation">
-              <strong>English Translation:</strong> &ldquo;<span class="quote-en-text">Failure is the mother of success.</span>&rdquo;
-            </p>
-          </div>
-        </dd>
-      </dl>
+      <?php if ($members): ?>
+        <dl class="contributions-dl" id="members-dl">
+          <?php foreach ($members as $member): ?>
+            <dt>
+              <span class="member-name"><?= escapeAboutText($member['name']) ?></span>
+              <span class="code-badge">ID: <?= escapeAboutText($member['stu_id']) ?></span>
+              <span class="member-role-tag"><?= escapeAboutText($member['role']) ?></span>
+            </dt>
+            <dd class="dd-contribution">
+              <?= nl2br(escapeAboutText($member['contributions'])) ?>
+            </dd>
+            <?php if (isset($quoteDetails[$member['stu_id']])): ?>
+            <?php [$quoteLanguageCode, $quoteLanguage, $quoteTranslation] = $quoteDetails[$member['stu_id']]; ?>
+            <dd class="dd-quote">
+              <div class="quote-box">
+                <blockquote class="quote-native" lang="<?= $quoteLanguageCode ?>">
+                  <span class="quote-lang-tag"><?= $quoteLanguage ?></span>
+                  &ldquo;<span class="quote-native-text"><?= escapeAboutText($member['quote']) ?></span>&rdquo;
+                </blockquote>
+                <p class="quote-translation">
+                  <strong>English Translation:</strong> &ldquo;<span class="quote-en-text"><?= escapeAboutText($quoteTranslation) ?></span>&rdquo;
+                </p>
+              </div>
+            </dd>
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </dl>
+      <?php else: ?>
+        <p>Member contributions are currently unavailable.</p>
+      <?php endif; ?>
     </section>
 
     <!-- Fun Facts Table with Caption, Hex Colours & Hover Effects -->
