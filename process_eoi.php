@@ -127,7 +127,8 @@ if (empty($errors)) {
             email       VARCHAR(100) NOT NULL,
             phone       VARCHAR(12)  NOT NULL,
             skills      VARCHAR(100) NOT NULL,
-            otherskills TEXT         NOT NULL
+            otherskills TEXT         NOT NULL,
+            status      ENUM('New', 'Current', 'Final') NOT NULL DEFAULT 'New'
         ) DEFAULT CHARSET=utf8mb4");
  
         // Prepared statement protects against SQL injection
