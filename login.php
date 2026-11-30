@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<html>
   <head>
     <?php
       $description = 'Login';
@@ -9,6 +10,7 @@
     </style>
   </head>
   <body>
+    <a href="index.php"><- return</a>
     <div class="login-ctn">
       <form method="POST" action="manage.php">
         <label for="usr" class="form-label">
@@ -20,7 +22,7 @@
             name="usr" 
             required
         /> 
-        <br><br> 
+        <br>
         <label for="pwd" class="form-label">
           Password
         </label>
@@ -35,8 +37,16 @@
             Login
         </button> 
       </form>
+      <br>
+      <div class="login-err-box">
+        <p> 
+          <?php 
+            echo htmlspecialchars($_GET['message'] ?? null);
+          ?>
+      </div>
 
 </form>
     </div>
     <?php include_once 'footer.inc'?>
   </body>
+</html>
