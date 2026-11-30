@@ -1,5 +1,6 @@
 # COS10026 Group Assignment
 
+# placeholder only, need a complete rewrite 
 ## Set up the About page in XAMPP
 
 1. Place the project in XAMPP's `htdocs/group-assignment` folder and start Apache and MySQL.
