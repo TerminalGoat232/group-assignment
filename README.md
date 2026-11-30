@@ -1,7 +1,6 @@
 # COS10026 Group Assignment
-
-[!WARNING] 
-placeholder only, need a complete rewrite 
+> [!WARNING] 
+> placeholder only, need a complete rewrite. 
 
 ## Set up the About page in XAMPP
 
