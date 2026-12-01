@@ -1,6 +1,88 @@
 <?php 
+require_once 'settings.php';
 require_once 'authen.php';
+
+$search_type = isset($_GET['search_type']) ? $_GET['search_type'] : 'jobref';
+
+$filter_argv = [
+  'jobref' => '',
+  'firstname' => '',
+  'lastname' => ''
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search_type'])) {
+  if ($search_type === 'wholename') {
+    $filter_argv['firstname'] = $_GET['firstname'] ?? '';
+    $filter_argv['lastname'] = $_GET['lastname'] ?? '';
+  } else {
+    // searching by jobref, firstname, or lastname
+    $filter_argv[$search_type] = $_GET['search_val'] ?? '';
+  }
+}
+
+function _fetch_db($query, $q_filter=[]) {
+  global $connection;
+  mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+  try {
+    $stmt = $connection->prepare($query);
+    if (!empty($q_filter)) {
+      $s = str_repeat('s', count($q_filter));
+      $stmt->bind_param($s, ...$q_filter);
+    }
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+    return $rows;
+  } catch (mysqli_sql_exception $e) {
+        error_log($e->getMessage());
+        throw $e;
+    } 
+}
+
+function listEOIs($filter=[]) {
+  $filter = array_map(
+    fn($n) => trim((string)$n), $filter 
+  );
+  $filter_not_empty = !empty(
+    array_filter(
+      $filter, 
+      fn($a) => $a !== ''
+    )
+  );
+  $sel_query = fn($col) => "SELECT * FROM eoi WHERE {$col}";
+
+  // instantly collapse if false checking is not checked first
+  return match ($filter_not_empty) {
+    false => _fetch_db(
+    "SELECT * FROM eoi ORDER BY EOI_id"
+    ),
+
+    !empty($filter['firstname']) && !empty($filter['lastname']) =>
+    _fetch_db(
+      $sel_query("first_name LIKE ? AND last_name LIKE ?"),
+      ["%{$filter['firstname']}%", "%{$filter['lastname']}%"]
+    ),
+
+    !empty($filter['firstname']) => _fetch_db(
+      $sel_query("first_name LIKE ?"),
+      ["%{$filter['firstname']}%"]
+    ),
+    !empty($filter['lastname']) => _fetch_db(
+      $sel_query("last_name LIKE ?"),
+      ["%{$filter['lastname']}%"]
+    ),
+    !empty($filter['jobref']) => _fetch_db(
+      $sel_query("job_ref = ?"),
+      [$filter['jobref']]
+    ),
+  };
+}
+
+$eois = listEOIs($filter_argv);
+$enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
+
 <html>
   <head>
     <?php 
@@ -10,9 +92,116 @@ require_once 'authen.php';
   </head>
 
 <body>
+  <?php include 'includes/nav.inc';?>
+  <main>
+    <p>Welcome <?= $_SESSION['login_username']; ?></p>
 
-  Welcome <?php echo $_SESSION["login_username"]; ?>
-  <a href="logout.php">Log out</a>
+    <form class="form-ctn" method="GET" action="">
+      <div class="search_ctn">
+        
+        <!-- drop down box for query selections -->
+        <select name="search_type" style="margin-right: 10px;">
+          <option value="jobref" 
+            <?= $search_type === 'jobref' ? 'selected' : '' ?>
+          >Job Reference
+          </option>
+          <option value="firstname" 
+            <?= $search_type === 'firstname' ? 'selected' : '' ?>
+          >First Name</option>
+          <option value="lastname" 
+            <?= $search_type === 'lastname' ? 'selected' : '' ?>
+          >Last Name</option>
+          <option value="wholename" 
+            <?= $search_type === 'wholename' ? 'selected' : '' ?>
+          >Whole Name</option>
+        </select>
+
+
+        <!-- search inputs-->
+        <?php if ($search_type === 'wholename'): ?>
+          <!-- show two search bar if wholename is selected -->
+          <input 
+            type="search" 
+            placeholder="first name..." 
+            name="firstname" 
+            value="<?= $enc_special_chars($filter_argv['firstname']) ?>" 
+          />
+          <input 
+            type="search" 
+            placeholder="last name..." 
+            name="lastname" 
+            value="<?= $enc_special_chars($filter_argv['lastname']) ?>" 
+          />
+        <?php else: ?>
+          <!-- show only one search bar if other than wholename is selected -->
+          <input 
+              type="search" 
+              placeholder="search..." 
+              name="search_val" 
+              value="<?= $enc_special_chars($filter_argv[$search_type]) ?>" 
+          />
+        <?php endif; ?>
+
+      </div>
+      <button 
+        type="submit" 
+        name="update_type" 
+        value="1" 
+        style="padding: 2px 5px; font-size: 12px; margin-right: 10px;">
+        Apply
+      </button>
+      <button type="submit" class="query-button">search</button>
+    </form>
+
+    <div class="eois-table-ctn">
+      <table class="eoi-table">
+        <thead>
+          <tr>
+            <th scope="col">EOI ID</th>
+            <th scope="col">Job Ref</th>
+            <th scope="col">First Name</th>
+            <th scope="col">Last Name</th>
+            <th scope="col">Date of Birth</th>
+            <th scope="col">Sex</th>
+            <th scope="col">Street Address</th>
+            <th scope="col">Suburb/Town</th>
+            <th scope="col">State</th>
+            <th scope="col">Postcode</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Other Skills</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php if (empty($eois)): ?>
+            <tr>
+              <td colspan="14">No EOIs found.</td>
+            </tr>
+          <?php else: ?>
+            <?php foreach ($eois as $row): ?>
+              <tr>
+                <td><?= $enc_special_chars($row['EOI_id']) ?></td>
+                <td><?= $enc_special_chars($row['job_ref']) ?></td>
+                <td><?= $enc_special_chars($row['first_name']) ?></td>
+                <td><?= $enc_special_chars($row['last_name']) ?></td>
+                <td><?= $enc_special_chars(date('d/m/Y', strtotime($row['DoB']))) ?></td>
+                <td><?= $enc_special_chars($row['sex']) ?></td>
+                <td><?= $enc_special_chars($row['street_address']) ?></td>
+                <td><?= $enc_special_chars($row['suburb_town']) ?></td>
+                <td><?= $enc_special_chars($row['state']) ?></td>
+                <td><?= $enc_special_chars($row['postcode']) ?></td>
+                <td><?= $enc_special_chars($row['email']) ?></td>
+                <td><?= $enc_special_chars($row['phone']) ?></td>
+                <td><?= $enc_special_chars($row['other_skills'] ?? '') ?></td>
+                <td><?= $enc_special_chars($row['status']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </main>
   <?php include_once 'includes/footer.inc';?>
-</body>
+  </body>
 </html>
