@@ -46,9 +46,12 @@ if (!is_array($skills)) {
     $skills = [];
 }
 
-
 // map each skill to a number, remove duplicates, and indexing
-$skills_id = array_intersect(["1", "2", "3", "4", "5"], $skills);
+$skills_id = array_values(
+  array_unique(
+    array_map("intval", $skills)
+  )
+);
 
 // Keep only the values that exist on the form
 $allowed_skills = ["Software", "Hardware", "AI", "Multilingual", "Managing"];
