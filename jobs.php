@@ -26,7 +26,7 @@
         <!-- Search bar -->
       <form 
         class="revealTriggerSlideInY" 
-        method="GET" action="search.html" 
+        method="GET" action="search.php" 
         target="_blank" style="transform: translateY(200em);"
         >  
         <div class="form-inner-ctn">

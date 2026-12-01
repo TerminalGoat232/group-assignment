@@ -15,9 +15,10 @@
 
   if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-      $query = "SELECT password_hash FROM users WHERE username = ?";
+      $q_pwd_hash = "SELECT password_hash FROM users WHERE username = ?";
       $login_usrname = trim($_POST["usr"] ?? '');
       $login_passw = $_POST["pwd"] ?? '';
+      $_SESSION['login_username'] = $login_username;
 
       if ($login_usrname === '' && $login_passw === '') login_fail(
         "Username and password can not be empty!"
@@ -25,7 +26,7 @@
 
       mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
       try {
-        $stmt = $connection->prepare($query);
+        $stmt = $connection->prepare($q_pwd_hash);
         $stmt->bind_param("s", $login_usrname);
         $stmt->execute();
 
