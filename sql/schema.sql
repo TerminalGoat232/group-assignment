@@ -35,7 +35,7 @@ CREATE TABLE eoi (
   suburb_town VARCHAR(40) NOT NULL,
   state ENUM('VIC','NSW','QLD','NT','WA','SA','TAS','ACT') NOT NULL,
   postcode CHAR(4) NOT NULL,
-  email VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
   phone VARCHAR(12) NOT NULL,
   other_skills TEXT NULL,
   status ENUM('New','Current','Final') NOT NULL DEFAULT 'New',
