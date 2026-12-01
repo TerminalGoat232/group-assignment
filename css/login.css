@@ -1,0 +1,172 @@
+@import "colorscheme.css";
+
+body {
+  grid-template-rows: 1fr auto;
+}
+
+main {
+  display: grid;
+  place-items: center;  
+  padding: 2em 1rem;
+}
+
+.login-ctn {
+  width: min(30rem);
+  margin: auto;
+  align-self: start;
+  background-color: var(--ef-bg1);
+  border: 2px solid var(--ef-bg2);
+  border-radius: 10px;
+  padding: 0.75em 2em 1.75em;
+  color: var(--ef-fg);
+  transform: translateY(100em);
+  animation:
+    slideInY 1s cubic-bezier(0.24, 0.76, 0, 1) both,
+    fadeIn 2s ease-out both;
+}
+
+.login-ctn .logo {
+  height: 90px;   
+  width: auto;
+  margin-bottom: 1em;   
+  margin-inline: auto;
+}
+
+.login-ctn h1 {
+  text-align: center;
+  line-height: 1.5em;
+  margin-block-end: 1em;
+}
+
+.form-label {
+  display: block;
+  color: var(--ef-green);
+  font-weight: 600;
+  margin-bottom: 0.4em;
+}
+
+.login-ctn input[type="text"],
+.login-ctn input[type="password"] {
+  width: 100%;
+  color: var(--ef-fg);
+  background-color: var(--ef-bg0);
+  border: 3px solid var(--ef-bg-black);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.9em 1.2em;
+  margin-bottom: 1.25em;
+}
+
+.login-ctn input:focus {
+  border-color: var(--ef-green);
+  outline: 3px solid var(--ef-green);
+  outline-offset: 3px;
+}
+
+.login-ctn input::placeholder {
+  color: var(--ef-fg-dim);
+  font-style: italic;
+}
+
+.login-confirm {
+  border: none;
+  border-radius: 10px;
+  display: inline-block;
+  width: 100%;
+  cursor: pointer;
+  background-color: var(--ef-green);
+  color: var(--ef-bg0);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  padding: 0.6em 1em;
+  transition:
+    transform 0.3s ease-in-out,
+    box-shadow 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+}
+
+.login-confirm:hover {
+  background-color: var(--ef-green-light);
+  transform: translateY(-5px);
+  box-shadow: 4px 4px 0px 0px var(--ef-bg-black);
+}
+
+.login-confirm:active {
+  transform: translateY(5px);
+  box-shadow: none;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+
+.login-err-box {
+  margin-top: 1.25em;
+  background-color: var(--ef-bg0);
+  border: 2px solid var(--ef-red);
+  border-radius: 8px;
+  padding: 0.9em 1.15em;
+}
+
+.login-err-box p {
+  color: var(--ef-red);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.login-err-box:not(:has(p:not(:empty))) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-ctn {
+    animation: none;
+    transform: none;
+  }
+}
+
+.return-btn {
+  border: none;
+  border-radius: 10px;
+  display: inline-block;
+  text-decoration: none;
+  background-color: var(--ef-red);
+  color: var(--ef-bg0);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  padding: 0.4em 0.9em;
+  box-shadow: 0 0 0 0 var(--ef-bg-black);
+  transition:
+    transform 0.3s ease-in-out,
+    box-shadow 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+}
+
+.return-btn:hover {
+  background-color: var(--ef-red-light);
+  transform: translateY(-5px);
+  box-shadow: 4px 4px 0px 0px var(--ef-bg-black);
+}
+
+.return-btn:active {
+  transform: translateY(5px);
+  box-shadow: none;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+.return-btn > .nf {
+  color: var(--ef-bg0);
+}
+
+.login-ctn .return-btn {
+  display: block;
+  width: fit-content;
+  margin-left: auto;      
+  margin-top: 1em;
+}
