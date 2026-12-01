@@ -23,9 +23,11 @@
     </style>
   </head>
   <body>
-    <a href="index.php"><- return</a>
+    <main>
     <div class="login-ctn">
+      <a href="index.php" class="return-btn">↩</a>
       <form method="POST" action="manage.php">
+        <img class="logo" src="images/logo_1.png" alt="Company Logo">
         <label for="usr" class="form-label">
           Name
         </label>
@@ -39,7 +41,7 @@
           Password
         </label>
         <input 
-            type="text" 
+            type="password" 
             placeholder="Your account password" 
             name="pwd" 
             
@@ -50,15 +52,14 @@
         </button> 
       </form>
       <br>
-      <?= $_SESSION['logged_in'] ?>
-      <div class="login-err-box">
-        <p>
-          <?= htmlspecialchars($error_msg); ?>
-        </p> 
-      </div>
 
-</form>
+    <?php if ($error_msg !== ''): ?>
+        <div class="login-err-box">
+            <p><?= htmlspecialchars($error_msg) ?></p>
+        </div>
+    <?php endif; ?>
     </div>
+    </main>
     <?php include_once 'includes/footer.inc'?>
   </body>
 </html>
