@@ -27,7 +27,11 @@
     <div class="login-ctn">
       <a href="index.php" class="return-btn">↩</a>
       <form method="POST" action="manage.php">
-        <img class="logo" src="images/logo_1.png" alt="Company Logo">
+        <div class="login-brand">
+          <img class="logo" src="images/logo_1.png" alt="Company Logo">
+          <span class="logo-addi">usnium</span>
+          <p> renewables </p>
+        </div>
         <label for="usr" class="form-label">
           Name
         </label>
