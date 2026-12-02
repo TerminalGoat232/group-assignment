@@ -10,7 +10,7 @@ ALTER DATABASE susnium_management
 
 USE susnium_management;
 
-DROP TABLE IF EXISTS eoi, jobs, users, about, skills, eoi_skills_junc;
+DROP TABLE IF EXISTS eoi_skills_junc, eoi, jobs, skills, users, about;
 
 CREATE TABLE jobs (
   job_ref VARCHAR(5) NOT NULL,
@@ -48,9 +48,9 @@ CREATE TABLE eoi (
 
 CREATE TABLE skills (
   skill_id TINYINT UNSIGNED AUTO_INCREMENT NOT NULL,
-  skill VARCHAR(40),
-  PRIMARY KEY (skill_id)
-
+  skill VARCHAR(40) NOT NULL,
+  PRIMARY KEY (skill_id),
+  UNIQUE KEY unique_skill (skill)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE eoi_skills_junc(
@@ -65,7 +65,7 @@ CREATE TABLE eoi_skills_junc(
     FOREIGN KEY(skill_id) REFERENCES skills (skill_id)
     ON UPDATE CASCADE
     ON DELETE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 CREATE TABLE about (

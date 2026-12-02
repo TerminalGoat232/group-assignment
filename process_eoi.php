@@ -53,11 +53,6 @@ $skills_id = array_values(
   )
 );
 
-// Keep only the values that exist on the form
-$allowed_skills = ["Software", "Hardware", "AI", "Multilingual", "Managing"];
-$skills_text = implode(", ", array_intersect($allowed_skills, $skills));
-
-
 // ---- VALIDATE ----
 $errors = [];
  
@@ -113,6 +108,10 @@ if (mb_strlen($otherskills) > 1000) {
     $errors["otherskills"] = "Other skills must be 1000 characters or fewer.";
 }
 
+// Match the casing used by the jobs and sex ENUM reference values
+$jobref = strtoupper($jobref);
+$gender = ucfirst($gender);
+
 // ---- SAVE TO DATABASE ----
 $eoi_id = null;
  
@@ -121,31 +120,72 @@ if (empty($errors)) {
     try {
         require_once "settings.php";
 
-        // Prepared statement protects against SQL injection
-        $stmt = mysqli_prepare($connection, "INSERT INTO eoi
-                (job_ref, first_name, last_name, DoB, sex, street_address, suburb_town,
-                 state, postcode, email, phone, other_skills)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "ssssssssssss",
-                $jobref, $firstname, $lastname, $dob_sql, $gender, $street, $suburb,
-                $state, $postcode, $email, $phone, $otherskills);
+        // The eoi can't reference a job that does not exist
+        $stmt = mysqli_prepare($connection, "SELECT 1 FROM jobs WHERE job_ref = ?");
+        mysqli_stmt_bind_param($stmt, "s", $jobref);
         mysqli_stmt_execute($stmt);
-
-        $eoi_id = mysqli_insert_id($connection);
-
-        $stmt2 = mysqli_prepare($connection, "INSERT INTO eoi_skills_junc (EOI_id, skill_id) VALUES (?, ?)");
-        mysqli_stmt_bind_param($stmt2, "ii", $eoi_id, $skills_id);
-        foreach ($skills_id as $skill_id) {
-            mysqli_stmt_execute($stmt2);
-        }
- 
+        $job_exists = mysqli_stmt_get_result($stmt)->num_rows > 0;
         mysqli_stmt_close($stmt);
-        mysqli_stmt_close($stmt2);
+
+        if (!$job_exists) {
+            $errors["jobref"] = "Job reference not found. Please check the current job listings.";
+        } else {
+            // Ignore skill_ids that are not in the skills table
+            $valid_skills = [];
+            $result = mysqli_query($connection, "SELECT skill_id FROM skills");
+            while ($skill = mysqli_fetch_assoc($result)) 
+                $valid_skills[] = (int) $skill["skill_id"];
+            
+            mysqli_free_result($result);
+            $skills_id = array_values(
+              array_intersect(
+                $skills_id, 
+                $valid_skills
+              )
+            );
+
+            $connection->begin_transaction();
+            try {
+                // Prepared statement protects against SQL injection
+                $stmt = mysqli_prepare($connection, "INSERT INTO eoi
+                        (job_ref, first_name, last_name, DoB, sex, street_address, suburb_town,
+                         state, postcode, email, phone, other_skills)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                mysqli_stmt_bind_param($stmt, "ssssssssssss",
+                  $jobref, $firstname, $lastname, 
+                  $dob_sql, $gender, $street, $suburb,
+                  $state, $postcode, $email, 
+                  $phone, $otherskills
+                );
+                mysqli_stmt_execute($stmt);
+                $eoi_id = mysqli_insert_id($connection);
+                mysqli_stmt_close($stmt);
+
+                if (!empty($skills_id)) {
+                    $stmt = mysqli_prepare($connection, "INSERT INTO eoi_skills_junc (EOI_id, skill_id) VALUES (?, ?)");
+                    foreach ($skills_id as $skill_id) {
+                        mysqli_stmt_bind_param($stmt, "ii", $eoi_id, $skill_id);
+                        mysqli_stmt_execute($stmt);
+                    }
+                    mysqli_stmt_close($stmt);
+                }
+
+                $connection->commit();
+            } catch (mysqli_sql_exception $e) {
+                $connection->rollback();
+                throw $e;
+            }
+        }
+
         mysqli_close($connection);
 
     } catch (mysqli_sql_exception $e) {
         error_log($e->getMessage());
-        $errors["database"] = "Sorry, your application could not be saved. Please try again later.";
+        if ((int)$e->getCode() === 1062) {
+            $errors["email"] = "An EOI has already been submitted with this email address.";
+        } else {
+            $errors["database"] = "Sorry, your application could not be saved. Please try again later.";
+        }
     }
 }
 if (!empty($errors)) {
