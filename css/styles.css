@@ -582,5 +582,8 @@ footer p {
   .desc-ctn, 
   .energ-type-ctn,
   .table,
-  .form { animation: none; }
+  .form { 
+    transform: translate(0, 0);
+a   animation: none; 
+  }
 }

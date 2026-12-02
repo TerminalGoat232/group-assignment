@@ -22,12 +22,17 @@ function keep($name, $value, $attribute = "checked") {
 ?>
 
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
   <?php
     $description = "COS10026 Web Technology Project - Let us know your potential!";
-    include_once "includes/header.inc"
+    include_once "includes/header.inc";
+    include_once "settings.php";
+
+    echo disable_anim_on_($errors);
   ?>
+
 </head>
 <body id="top">
 
@@ -56,7 +61,9 @@ function keep($name, $value, $attribute = "checked") {
 
     <main>
             <!-- All validation moved to process_eoi.php -->
-            <form action="process_eoi.php" method="post" novalidate>
+            <form 
+              class="revealTriggerSlideInY" 
+              action="process_eoi.php" method="post" novalidate>
             <?php show_error("database"); ?>
 
             <div class="form-group">

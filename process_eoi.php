@@ -206,12 +206,21 @@ if (!empty($errors)) {
  
     <header>
       <?php include_once "includes/nav.inc"; ?>
+      <style>
+        .inform-ctn {
+          display: grid;
+          margin: auto;
+          justify-content: center;  
+        }
+      </style>
     </header>
  
     <main>
         <h1>Application Received</h1>
-        <p>Thank you, <?php echo escape($firstname); ?>.</p>
-        <p>Your EOInumber is <strong><?php echo $eoi_id; ?></strong>.</p>
+        <div class="inform-ctn">
+          <p>Thank you, <?php echo escape($firstname); ?>.</p>
+          <p>Your EOInumber is <strong><?php echo $eoi_id; ?></strong>.</p>
+        </div>
     </main>
  
     <?php include "includes/footer.inc"; ?>
