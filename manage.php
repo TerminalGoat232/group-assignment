@@ -10,6 +10,10 @@ if (!in_array($search_type, $allowed_search_types, true)) {
 
 // The apply button only applies the selected search type, and it does not search
 $is_apply_selection = isset($_GET['update_type']);
+$status_to_update = [
+  'eoi_id' => $_GET['status_matching_eoi_id'],
+  'status' => $_GET['status']
+];
 $jobref_to_del_eoi = is_string($_GET['jobref_to_del_eoi'] ?? null)
   ? trim($_GET['jobref_to_del_eoi'])
   : '';
@@ -33,14 +37,22 @@ if (
     $filter_argv[$search_type] = is_string($_GET['search_val'] ?? null) ? $_GET['search_val'] : '';
   }
 }
-
-function _del_eoi_by_jobref($jobref_to_del_eoi) {
+// I have no idea what am i doing
+// naive single value CRUD without the R and C but only for the eoi table
+// R is already implemented for the _fetch_db() function,
+// C is already implemented for the insert transaction in process_eoi.php 
+function _ud_eoi($action, $q_colv=[], $q_valv=[]){
   global $connection;
+  mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $query = (max(count($q_colv), count($q_valv)) <= 2) ? match ($action) {
+      "d" => "DELETE FROM eoi WHERE {$q_colv[0]} = ?",
+      "u" => "UPDATE eoi SET {$q_colv[0]} = ? WHERE {$q_colv[1]} =  ?"
+    } : '';
+
   try {
-    $stmt = $connection->prepare("
-      DELETE FROM eoi WHERE job_ref = ?
-      ");
-    $stmt->bind_param("s", $jobref_to_del_eoi);
+    $stmt = $connection->prepare($query);
+    $s = str_repeat('s', count($q_valv));
+    $stmt->bind_param($s, ...$q_valv);
     $stmt->execute();
     $stmt->close();
   } catch (mysqli_sql_exception $e) {
@@ -52,6 +64,8 @@ function _del_eoi_by_jobref($jobref_to_del_eoi) {
   );
 }
 
+// too lazy to write general fetch with all data type (i, d, s, b)
+// so just stick with s (string), its enough.
 function _fetch_db($query, $q_filter=[]) {
   global $connection;
   mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -73,7 +87,7 @@ function _fetch_db($query, $q_filter=[]) {
     } 
 }
 
-function listEOIs($filter=[]) {
+function list_eois($filter=[]) {
   $filter = array_map(
     fn($n) => trim((string)$n), $filter 
   );
@@ -113,9 +127,16 @@ function listEOIs($filter=[]) {
   };
 }
 
+if (array_all($status_to_update, fn($i) => !empty($i)))
+  _ud_eoi("u", 
+  ["status", "EOI_id"], 
+  [$status_to_update["status"], $status_to_update["eoi_id"]]
+  );
+
 if (!empty($jobref_to_del_eoi))
-  _del_eoi_by_jobref($jobref_to_del_eoi);
-$eois = listEOIs($filter_argv);
+  _ud_eoi("d", ["job_ref"], [$jobref_to_del_eoi]);
+
+$eois = list_eois($filter_argv);
 $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
 
@@ -131,12 +152,14 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
   <?php include 'includes/nav.inc';?>
   <main>
     <p>Welcome <?= $_SESSION['login_username']; ?></p>
-
     <form class="form-ctn" method="GET" action="">
       <div class="search_ctn">
         
         <!-- drop down box for query selections -->
-        <select name="search_type" style="margin-right: 10px;">
+        <select name="search_type" 
+          style="margin-right: 10px;"
+           onchange="this.form.submit()" >
+          <!-- ^- again, just *tiny* js trickery -->
           <option value="jobref" 
             <?= $search_type === 'jobref' ? 'selected' : '' ?>
           >Job Reference
@@ -179,19 +202,15 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
         <?php endif; ?>
       </div>
 
-      <button 
+      <noscript><button 
         type="submit" 
         name="update_type" 
-        value="1" 
-        style="padding: 2px 5px; font-size: 12px; margin-right: 10px;">
-        Apply
-      </button>
+        value="1"
+      ></button></noscript>
 
       <button type="submit" class="query-button">search</button>
-    </form>
-
-    <form class="form-ctn" method="GET" action="">
-      <label for="jobref_to_del_eoi">Delete EOIs by job reference:</label>
+      <br>
+      <label>Delete EOIs by job reference:</label>
       <input
         type="text"
         id="jobref_to_del_eoi"
@@ -201,7 +220,6 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
       />
       <button type="submit" class="query-button">delete</button>
     </form>
-
     <div class="eois-table-ctn">
       <table class="eoi-table">
         <thead>
@@ -243,7 +261,42 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
                 <td><?= $enc_special_chars($row['email']) ?></td>
                 <td><?= $enc_special_chars($row['phone']) ?></td>
                 <td><?= $enc_special_chars($row['other_skills'] ?? '') ?></td>
-                <td><?= $enc_special_chars($row['status']) ?></td>
+                <td><form method="GET" action=''>
+                  <input 
+                    type="hidden" 
+                    name="status_matching_eoi_id" 
+                    value="<?= $enc_special_chars($row['EOI_id']) ?>">
+                  <input type="hidden" name="update_status" value="1">
+                  <!-- preserve current filters  -->
+                  <input 
+                    type="hidden" 
+                    name="search_type" 
+                    value="<?= $enc_special_chars($search_type) ?>">
+                  <input 
+                    type="hidden" 
+                    name="search_val" 
+                    value="<?= $enc_special_chars(
+                      $filter_argv[$search_type] ?? '') 
+                    ?>">
+                  <select 
+                    name="status" 
+                    style="margin-right: 10px;" onchange="this.form.submit()">
+
+                    <?php $status_out = $enc_special_chars($row['status']);?>
+                    <option value="New"
+                      <?= $status_out === 'New' ? 'selected' : '' ?>
+                    >New
+                    </option>
+                    <option value="Current" 
+                      <?= $status_out === 'Current' ? 'selected' : '' ?>
+                    >Current</option>
+                    <option value="Final" 
+                      <?= $status_out === 'Final' ? 'selected' : '' ?>
+                    >Final</option>
+                  </select>
+                  <!-- reather weird trick lol -->
+                  <noscript><button type="submit"></button></noscript>
+                </td></form>
               </tr>
             <?php endforeach; ?>
           <?php endif; ?>

@@ -2,7 +2,7 @@
   session_start();
   $error_msg  = $_SESSION['login_err_msg'] ?? '';
   $usr_val = $_SESSION['login_username'] ?? '';
-  unset($_SESSION['login_err_msg'], $_SESSION['login_username']);
+  unset($_SESSION['login_err_msg']);
 
   // To admin page instantly if already logged in
   if (!empty($_SESSION['logged_in'])) {
