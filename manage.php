@@ -2,7 +2,17 @@
 require_once 'settings.php';
 require_once 'authen.php';
 
-$search_type = isset($_GET['search_type']) ? $_GET['search_type'] : 'jobref';
+$allowed_search_types = ['jobref', 'firstname', 'lastname', 'wholename'];
+$search_type = $_GET['search_type'] ?? 'jobref';
+if (!in_array($search_type, $allowed_search_types, true)) {
+  $search_type = 'jobref';
+}
+
+// The apply button only applies the selected search type, and it does not search
+$is_apply_selection = isset($_GET['update_type']);
+$jobref_to_del_eoi = is_string($_GET['jobref_to_del_eoi'] ?? null)
+  ? trim($_GET['jobref_to_del_eoi'])
+  : '';
 
 $filter_argv = [
   'jobref' => '',
@@ -10,14 +20,36 @@ $filter_argv = [
   'lastname' => ''
 ];
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search_type'])) {
+if (
+  $_SERVER['REQUEST_METHOD'] === 'GET'
+  && isset($_GET['search_type'])
+  && !$is_apply_selection
+) {
   if ($search_type === 'wholename') {
-    $filter_argv['firstname'] = $_GET['firstname'] ?? '';
-    $filter_argv['lastname'] = $_GET['lastname'] ?? '';
+    $filter_argv['firstname'] = is_string($_GET['firstname'] ?? null) ? $_GET['firstname'] : '';
+    $filter_argv['lastname'] = is_string($_GET['lastname'] ?? null) ? $_GET['lastname'] : '';
   } else {
     // searching by jobref, firstname, or lastname
-    $filter_argv[$search_type] = $_GET['search_val'] ?? '';
+    $filter_argv[$search_type] = is_string($_GET['search_val'] ?? null) ? $_GET['search_val'] : '';
   }
+}
+
+function _del_eoi_by_jobref($jobref_to_del_eoi) {
+  global $connection;
+  try {
+    $stmt = $connection->prepare("
+      DELETE FROM eoi WHERE job_ref = ?
+      ");
+    $stmt->bind_param("s", $jobref_to_del_eoi);
+    $stmt->execute();
+    $stmt->close();
+  } catch (mysqli_sql_exception $e) {
+        error_log($e->getMessage());
+        throw $e;
+  }
+  _fetch_db(
+    "SELECT * FROM eoi ORDER BY EOI_id"
+  );
 }
 
 function _fetch_db($query, $q_filter=[]) {
@@ -28,6 +60,7 @@ function _fetch_db($query, $q_filter=[]) {
     $stmt = $connection->prepare($query);
     if (!empty($q_filter)) {
       $s = str_repeat('s', count($q_filter));
+      //...$argv means passing an array as multiple args
       $stmt->bind_param($s, ...$q_filter);
     }
     $stmt->execute();
@@ -53,6 +86,7 @@ function listEOIs($filter=[]) {
   $sel_query = fn($col) => "SELECT * FROM eoi WHERE {$col}";
 
   // instantly collapse if false checking is not checked first
+  // match by true false statement so its O(n), but still, better than if spam
   return match ($filter_not_empty) {
     false => _fetch_db(
     "SELECT * FROM eoi ORDER BY EOI_id"
@@ -79,6 +113,8 @@ function listEOIs($filter=[]) {
   };
 }
 
+if (!empty($jobref_to_del_eoi))
+  _del_eoi_by_jobref($jobref_to_del_eoi);
 $eois = listEOIs($filter_argv);
 $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
@@ -141,8 +177,8 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
               value="<?= $enc_special_chars($filter_argv[$search_type]) ?>" 
           />
         <?php endif; ?>
-
       </div>
+
       <button 
         type="submit" 
         name="update_type" 
@@ -150,7 +186,20 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
         style="padding: 2px 5px; font-size: 12px; margin-right: 10px;">
         Apply
       </button>
+
       <button type="submit" class="query-button">search</button>
+    </form>
+
+    <form class="form-ctn" method="GET" action="">
+      <label for="jobref_to_del_eoi">Delete EOIs by job reference:</label>
+      <input
+        type="text"
+        id="jobref_to_del_eoi"
+        name="jobref_to_del_eoi"
+        placeholder="job ref..."
+        value="<?= $enc_special_chars($jobref_to_del_eoi) ?>"
+      />
+      <button type="submit" class="query-button">delete</button>
     </form>
 
     <div class="eois-table-ctn">
