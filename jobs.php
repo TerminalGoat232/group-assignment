@@ -1,13 +1,7 @@
 <?php
 require_once "settings.php";
 
-$conn = @mysqli_connect($host, $user, $pwd, $sql_db);
-if (!$conn) {
-    die("<p>Database connection failure: " . mysqli_connect_error() . "</p>");
-}
-mysqli_set_charset($conn, "utf8mb4");
-
-// Xử lý từ khóa tìm kiếm (nếu có)
+// processing query request
 $search = isset($_GET['q']) ? trim($_GET['q']) : '';
 
 if ($search !== '') {
@@ -17,14 +11,14 @@ if ($search !== '') {
                OR job_description LIKE ? 
                OR responsibilities LIKE ? 
                OR requirements LIKE ?";
-    $stmt = mysqli_prepare($conn, $sql);
+    $stmt = mysqli_prepare($connection, $sql);
     $like = "%" . $search . "%";
     mysqli_stmt_bind_param($stmt, "sssss", $like, $like, $like, $like, $like);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
 } else {
     $sql = "SELECT * FROM jobs";
-    $result = mysqli_query($conn, $sql);
+    $result = mysqli_query($connection, $sql);
 }
 ?>
 <!DOCTYPE html>
@@ -38,10 +32,11 @@ if ($search !== '') {
   <body id="top">
     <header>    
       <?php include_once 'includes/nav.inc'; ?>
+      <?=disable_anim_on_($search);?>
     </header>
 
     <main>
-      <!-- H1 -->
+  
       <div class="bg-overlay">
         <section style="width: 100%; padding: clamp(3rem, 10vw, 8rem) 2rem;">
           <h1>Current Opening Jobs</h1>
@@ -73,13 +68,13 @@ if ($search !== '') {
       </form>
 
       <?php if ($search !== ''): ?>
-        <p style="text-align: center; margin-top: 1rem;">
+        <p style="text-align: center; margin-top: 1rem; margin-bottom:1rem;">
           Showing results for: <strong><?php echo htmlspecialchars($search); ?></strong> 
           (<a href="jobs.php">Clear search</a>)
         </p>
       <?php endif; ?>
 
-      <!-- Jobs -->
+      <!-- Jobs card jenerator-->
       <section class="job-info-ctn revealTriggerSlideInY" style="transform: translateY(100em);"> 
         <style>
           .job-info:has(details[open]) { 
@@ -170,5 +165,5 @@ if ($search !== '') {
   </body>
 </html>
 <?php
-mysqli_close($conn);
+mysqli_close($connection);
 ?>
