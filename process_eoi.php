@@ -73,7 +73,7 @@ if (preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $dob, $parts)
 }
 
 $min_age = 15;
-$max_age = 60;
+$max_age = 80;
 
 $latest_dob   = date("Y-m-d", strtotime("-$min_age years"));
 // born after this date means the person has not yet turned $max_age + 1
@@ -119,6 +119,29 @@ if (empty($errors)) {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     try {
         require_once "settings.php";
+
+        // create the eoi table if it does not already exist
+        mysqli_query($connection, "CREATE TABLE IF NOT EXISTS eoi (
+            EOI_id INT UNSIGNED AUTO_INCREMENT NOT NULL,
+            job_ref VARCHAR(5) NOT NULL,
+            first_name VARCHAR(40) NOT NULL,
+            last_name VARCHAR(40) NOT NULL,
+            DoB DATE NOT NULL,
+            sex ENUM('Male','Female','Other') NOT NULL,
+            street_address VARCHAR(40) NOT NULL,
+            suburb_town VARCHAR(40) NOT NULL,
+            state ENUM('VIC','NSW','QLD','NT','WA','SA','TAS','ACT') NOT NULL,
+            postcode CHAR(4) NOT NULL,
+            email VARCHAR(100) UNIQUE NOT NULL,
+            phone VARCHAR(12) NOT NULL,
+            other_skills TEXT NULL,
+            status ENUM('New','Current','Final') NOT NULL DEFAULT 'New',
+            PRIMARY KEY (EOI_id),
+            CONSTRAINT FK_eoi_job
+              FOREIGN KEY (job_ref) REFERENCES jobs (job_ref)
+              ON UPDATE CASCADE
+              ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
         // The eoi can't reference a job that does not exist
         $stmt = mysqli_prepare($connection, "SELECT 1 FROM jobs WHERE job_ref = ?");
