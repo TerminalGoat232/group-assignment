@@ -2,28 +2,39 @@
 require_once 'settings.php';
 require_once 'authen.php';
 
-$allowed_search_types = ['jobref', 'firstname', 'lastname', 'wholename'];
-$search_type = $_GET['search_type'] ?? 'jobref';
-if (!in_array($search_type, $allowed_search_types, true)) {
-  $search_type = 'jobref';
-}
+// create a unique and random csrf token to verify request
+// kudos to deepseek v4.1 flash free for this idea
+if (empty($_SESSION['csrf_token'])) 
+  $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+$csrf_token = $_SESSION['csrf_token'];
+
 
 // The apply button only applies the selected search type, and it does not search
 $is_apply_selection = isset($_GET['update_type']);
-$status_to_update = [
-  'eoi_id' => $_GET['status_matching_eoi_id'] ?? null,
-  'status' => $_GET['status'] ?? null
-];
+
+// allowed status selections and search types
+$allowed_search_types = ['jobref', 'firstname', 'lastname', 'wholename'];
+$allowed_statuses = ['New', 'Current', 'Final'];
 $allowed_sort_fields = [
   'EOI_id', 'job_ref', 'first_name', 'last_name', 'DoB', 'sex',
   'street_address', 'suburb_town', 'state', 'postcode', 'email',
   'phone', 'other_skills', 'status'
 ];
 
+$search_type = $_GET['search_type'] ?? 'jobref';
+if (!in_array($search_type, $allowed_search_types, true))
+  $search_type = 'jobref';
+
 $sort_dir_map = [
   'ascending' => 'ASC',
   'descending' => 'DESC'
 ];
+$status_to_update = [
+  'eoi_id' => $_POST['status_matching_eoi_id'] ?? null,
+  'status' => $_POST['status'] ?? null
+];
+
 $sort_by = is_string($_GET['sort_by'] ?? null) ? $_GET['sort_by'] : 'EOI_id';
 if (!in_array($sort_by, $allowed_sort_fields, true)) {
   $sort_by = 'EOI_id';
@@ -33,8 +44,8 @@ if (!array_key_exists($sort_dir, $sort_dir_map)) {
   $sort_dir = 'ascending';
 }
 
-$jobref_to_del_eoi = is_string($_GET['jobref_to_del_eoi'] ?? null)
-  ? trim($_GET['jobref_to_del_eoi'])
+$jobref_to_del_eoi = is_string($_POST['jobref_to_del_eoi'] ?? null)
+  ? trim($_POST['jobref_to_del_eoi'])
   : '';
 
 $filter_argv = [
@@ -105,17 +116,17 @@ function _fetch_db($query, $q_filter=[]) {
 
 function list_eois($filter=[], $sort_by='EOI_id', $sort_dir='ASC') {
   global $allowed_sort_fields;
-  if (!in_array($sort_by, $allowed_sort_fields, true)) {
+  if (!in_array($sort_by, $allowed_sort_fields, true)) 
     $sort_by = 'EOI_id';
-  }
-  if (!in_array($sort_dir, ['ASC', 'DESC'], true)) {
+  if (!in_array($sort_dir, ['ASC', 'DESC'], true)) 
     $sort_dir = 'ASC';
-  }
+
   $order = " ORDER BY {$sort_by} {$sort_dir}";
 
   $filter = array_map(
     fn($n) => trim((string)$n), $filter 
   );
+
   $filter_not_empty = !empty(
     array_filter(
       $filter, 
@@ -152,15 +163,57 @@ function list_eois($filter=[], $sort_by='EOI_id', $sort_dir='ASC') {
   };
 }
 
-// operation calls
-if (array_all($status_to_update, fn($i) => !empty($i)))
-  _ud_eoi("u", 
-  ["status", "EOI_id"], 
-  [$status_to_update["status"], $status_to_update["eoi_id"]]
+// operation calls (POST only, CSRF protected)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $csrf_valid = is_string($_POST['csrf_token'] ?? null)
+    && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+
+  if (!$csrf_valid) {
+    http_response_code(403);
+    exit('Invalid CSRF token.');
+  }
+
+  $eoi_id_to_update = filter_var(
+    $status_to_update['eoi_id'],
+    FILTER_VALIDATE_INT
   );
 
-if (!empty($jobref_to_del_eoi))
-  _ud_eoi("d", ["job_ref"], [$jobref_to_del_eoi]);
+  if (
+    $eoi_id_to_update !== false &&
+    in_array($status_to_update['status'], $allowed_statuses, true)
+  ) {
+    _ud_eoi("u", 
+    ["status", "EOI_id"], 
+    [$status_to_update["status"], $eoi_id_to_update]
+    );
+  }
+
+  if (!empty($jobref_to_del_eoi))
+    _ud_eoi("d", ["job_ref"], [$jobref_to_del_eoi]);
+
+  // redirect back to the current search/sort state
+  $redirect_params = [];
+  foreach (
+    ['search_type', 
+    'search_val', 
+    'firstname', 
+    'lastname', 
+    'sort_by', 
+    'sort_dir']
+    as $key
+  ) {
+    $value = $_POST[$key] ?? null;
+    if (is_string($value) && $value !== '') {
+      $redirect_params[$key] = $value;
+    }
+  }
+  $redirect_url = 'manage.php';
+  if (!empty($redirect_params)) 
+    $redirect_url .= '?' . http_build_query($redirect_params);
+  
+  header("Location: {$redirect_url}");
+  exit();
+}
 
 $eois = list_eois($filter_argv, $sort_by, $sort_dir_map[$sort_dir]);
 $enc_special_chars = fn($value) 
@@ -169,6 +222,28 @@ $enc_special_chars = fn($value)
     ENT_QUOTES, 
     'UTF-8'
   );
+$csrf_hidden_input = '<input type="hidden" name="csrf_token" value="'
+  . $enc_special_chars($csrf_token) . '">';
+$state_hidden_inputs = function () use (
+  $search_type, $filter_argv, $sort_by, $sort_dir, $enc_special_chars
+) {
+  $inputs = '<input type="hidden" name="search_type" value="'
+    . $enc_special_chars($search_type) . '">';
+  if ($search_type === 'wholename') {
+    $inputs .= '<input type="hidden" name="firstname" value="'
+      . $enc_special_chars($filter_argv['firstname']) . '">';
+    $inputs .= '<input type="hidden" name="lastname" value="'
+      . $enc_special_chars($filter_argv['lastname']) . '">';
+  } else {
+    $inputs .= '<input type="hidden" name="search_val" value="'
+      . $enc_special_chars($filter_argv[$search_type] ?? '') . '">';
+  }
+  $inputs .= '<input type="hidden" name="sort_by" value="'
+    . $enc_special_chars($sort_by) . '">';
+  $inputs .= '<input type="hidden" name="sort_dir" value="'
+    . $enc_special_chars($sort_dir) . '">';
+  return $inputs;
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -312,7 +387,7 @@ $enc_special_chars = fn($value)
         type="submit" 
         name="update_type" 
         value="1"
-      ></button>      </noscript>
+      ></button></noscript>
 
       <button type="submit" class="query-button">Search</button>
     </form>
@@ -324,7 +399,9 @@ $enc_special_chars = fn($value)
         </summary>
         <p>This deletes every application with the entered job reference.</p>
       </details>
-      <form class="form-ctn" method="GET" action="">
+      <form class="form-ctn" method="POST" action="manage.php">
+      <?= $csrf_hidden_input ?>
+      <?= $state_hidden_inputs() ?>
       <label for="jobref_to_del_eoi">Job reference</label>
       <input
         type="text"
@@ -379,32 +456,13 @@ $enc_special_chars = fn($value)
                 <td><?= $enc_special_chars($row['email']) ?></td>
                 <td><?= $enc_special_chars($row['phone']) ?></td>
                 <td><?= $enc_special_chars($row['other_skills'] ?? '') ?></td>
-                <td><form method="GET" action=''>
+                <td><form method="POST" action="manage.php">
+                  <?= $csrf_hidden_input ?>
+                  <?= $state_hidden_inputs() ?>
                   <input 
                     type="hidden" 
                     name="status_matching_eoi_id" 
                     value="<?= $enc_special_chars($row['EOI_id']) ?>">
-                  <input type="hidden" name="update_status" value="1">
-                  <!-- preserve current filters  -->
-                  <input 
-                    type="hidden" 
-                    name="search_type" 
-                    value="<?= $enc_special_chars($search_type) ?>">
-                  <input 
-                    type="hidden" 
-                    name="search_val" 
-                    value="<?= $enc_special_chars(
-                      $filter_argv[$search_type] ?? '') 
-                    ?>">
-                  <!-- preserve current sorting -->
-                  <input 
-                    type="hidden" 
-                    name="sort_by" 
-                    value="<?= $enc_special_chars($sort_by) ?>">
-                  <input 
-                    type="hidden" 
-                    name="sort_dir" 
-                    value="<?= $enc_special_chars($sort_dir) ?>">
                   <select 
                     name="status" 
                     aria-label="Status for EOI <?= $enc_special_chars($row['EOI_id']) ?>"

@@ -210,7 +210,7 @@
       <form 
         class="catalog-form revealTriggerSlideInY" 
         method="GET" 
-        action="search.html" 
+        action="search.php" 
         target="_blank"> 
         <h1> Find what you're looking for! </h1>
         <div class="form-inner-ctn">

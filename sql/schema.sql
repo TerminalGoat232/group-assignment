@@ -87,8 +87,6 @@ CREATE TABLE users (
   uid INT UNSIGNED NOT NULL AUTO_INCREMENT,
   username VARCHAR(50) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
-  allowed_attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  fail_locked_until DATETIME NULL,
   PRIMARY KEY (uid),
   UNIQUE KEY unique_names (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

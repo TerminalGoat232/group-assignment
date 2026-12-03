@@ -218,7 +218,7 @@ function escapeAboutText(string $text): string
           <div class="quote-box">
             <span class="quote-lang-tag">Inclusive Career Pathways</span>
             <p>
-              <strong>Supporting Regional &amp; First Nations Talent:</strong> We actively welcome applications from engineers, researchers, and legal specialists from all regions and ethnic communities across <strong>Viet Nam</strong> as well as <strong>Aboriginal and Torres Strait Islander peoples</strong> across our <a href="jobs.html">open career roles</a>, supported by inclusive mentorship and accessible pathways via our <a href="apply.html">Application Portal</a>.
+              <strong>Supporting Regional &amp; First Nations Talent:</strong> We actively welcome applications from engineers, researchers, and legal specialists from all regions and ethnic communities across <strong>Viet Nam</strong> as well as <strong>Aboriginal and Torres Strait Islander peoples</strong> across our <a href="jobs.php">open career roles</a>, supported by inclusive mentorship and accessible pathways via our <a href="apply.php">Application Portal</a>.
             </p>
           </div>
         </div>
