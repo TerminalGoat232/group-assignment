@@ -5,7 +5,8 @@
     'index' => "Home",
     'about' => "About us",
     'apply' => "Apply For a Job",
-    'jobs'  => "Jobs Opening"
+    'jobs'  => "Jobs Opening",
+    'manage' => "Management"
   ];
 
   function renderHeader($tits, $desc){

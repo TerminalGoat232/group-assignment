@@ -11,8 +11,8 @@ if (!in_array($search_type, $allowed_search_types, true)) {
 // The apply button only applies the selected search type, and it does not search
 $is_apply_selection = isset($_GET['update_type']);
 $status_to_update = [
-  'eoi_id' => $_GET['status_matching_eoi_id'],
-  'status' => $_GET['status']
+  'eoi_id' => $_GET['status_matching_eoi_id'] ?? null,
+  'status' => $_GET['status'] ?? null
 ];
 $jobref_to_del_eoi = is_string($_GET['jobref_to_del_eoi'] ?? null)
   ? trim($_GET['jobref_to_del_eoi'])
@@ -140,7 +140,8 @@ $eois = list_eois($filter_argv);
 $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
     <?php 
       $description = 'Admin management';   
@@ -150,14 +151,20 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
 
 <body>
   <?php include 'includes/nav.inc';?>
-  <main>
-    <p>Welcome <?= $_SESSION['login_username']; ?></p>
+  <main class="manage-page">
+    <div class="manage-shell">
+    <header class="manage-heading">
+      <h1>Manage applications</h1>
+      <p>Welcome, <?= $enc_special_chars($_SESSION['login_username']) ?></p>
+    </header>
+    <section class="manage-panel" aria-labelledby="search-heading">
+      <h2 id="search-heading">Search applications</h2>
     <form class="form-ctn" method="GET" action="">
       <div class="search_ctn">
         
         <!-- drop down box for query selections -->
-        <select name="search_type" 
-          style="margin-right: 10px;"
+        <label for="search_type">Search by</label>
+        <select id="search_type" name="search_type"
            onchange="this.form.submit()" >
           <!-- ^- again, just *tiny* js trickery -->
           <option value="jobref" 
@@ -179,13 +186,17 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
         <!-- search inputs-->
         <?php if ($search_type === 'wholename'): ?>
           <!-- show two search bar if wholename is selected -->
+          <label for="firstname">First name</label>
           <input 
+            id="firstname"
             type="search" 
             placeholder="first name..." 
             name="firstname" 
             value="<?= $enc_special_chars($filter_argv['firstname']) ?>" 
           />
+          <label for="lastname">Last name</label>
           <input 
+            id="lastname"
             type="search" 
             placeholder="last name..." 
             name="lastname" 
@@ -193,7 +204,9 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
           />
         <?php else: ?>
           <!-- show only one search bar if other than wholename is selected -->
+          <label for="search_val">Search term</label>
           <input 
+              id="search_val"
               type="search" 
               placeholder="search..." 
               name="search_val" 
@@ -208,19 +221,27 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
         value="1"
       ></button></noscript>
 
-      <button type="submit" class="query-button">search</button>
-      <br>
-      <label>Delete EOIs by job reference:</label>
+      <button type="submit" class="query-button">Search</button>
+    </form>
+    </section>
+    <section class="manage-panel manage-delete" aria-labelledby="delete-heading">
+      <h2 id="delete-heading">Delete applications</h2>
+      <p>This deletes every application with the entered job reference.</p>
+      <form class="form-ctn" method="GET" action="">
+      <label for="jobref_to_del_eoi">Job reference</label>
       <input
         type="text"
         id="jobref_to_del_eoi"
         name="jobref_to_del_eoi"
         placeholder="job ref..."
-        value="<?= $enc_special_chars($jobref_to_del_eoi) ?>"
+        required
       />
-      <button type="submit" class="query-button">delete</button>
+      <button type="submit" class="query-button">Delete matching EOIs</button>
     </form>
-    <div class="eois-table-ctn">
+    </section>
+    <section class="manage-panel" aria-labelledby="applications-heading">
+      <h2 id="applications-heading">Applications</h2>
+    <div class="eois-table-ctn" role="region" aria-labelledby="applications-heading" tabindex="0">
       <table class="eoi-table">
         <thead>
           <tr>
@@ -280,7 +301,8 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
                     ?>">
                   <select 
                     name="status" 
-                    style="margin-right: 10px;" onchange="this.form.submit()">
+                    aria-label="Status for EOI <?= $enc_special_chars($row['EOI_id']) ?>"
+                    onchange="this.form.submit()">
 
                     <?php $status_out = $enc_special_chars($row['status']);?>
                     <option value="New"
@@ -295,13 +317,15 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
                     >Final</option>
                   </select>
                   <!-- reather weird trick lol -->
-                  <noscript><button type="submit"></button></noscript>
-                </td></form>
+                  <noscript><button type="submit">Save status</button></noscript>
+                </form></td>
               </tr>
             <?php endforeach; ?>
           <?php endif; ?>
         </tbody>
       </table>
+    </div>
+    </section>
     </div>
   </main>
   <?php include_once 'includes/footer.inc';?>
