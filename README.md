@@ -11,14 +11,12 @@ expression-of-interest (EOI) management website.
 ## Setup
 
 1. Open XAMPP Manager and start all of its services.
-2. Place the project folder in XAMPP's `htdocs` directory
-   (for example `htdocs/group-assignment`).
-3. Open phpMyAdmin via `http://localhost/phpmyadmin/index.php` and import `sql/db.sql`.
+2. Open phpMyAdmin via `http://localhost/phpmyadmin/index.php` and import `sql/db.sql`.
    It creates the `susnium_management` database, all tables and the initial data (jobs,
    skills, About page data and the admin user).
-4. Check `settings.php`. By default it connects to `susnium_management` on
+3. Check `settings.php`. By default it connects to `susnium_management` on
    `127.0.0.1` using the local XAMPP `root` account with an empty password.
-5. Open a terminal in the project folder and start the PHP development server:
+4. Open a terminal in the project folder and start the PHP development server:
 
    ```sh
    php -S localhost:8000
