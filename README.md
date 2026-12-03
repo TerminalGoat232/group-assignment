@@ -35,7 +35,6 @@ expression-of-interest (EOI) management website.
 
 > [!NOTE]
 > ## Updating About content
-
 > Update the `about.contributions` column directly in phpMyAdmin. For fresh
 installations, also edit the `INSERT INTO about` section in `sql/db.sql` so the
 shared file stays up to date. Note that importing `sql/db.sql` resets the
