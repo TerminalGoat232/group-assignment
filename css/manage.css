@@ -7,23 +7,30 @@
   max-width: 1500px;
   margin-inline: auto;
   display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
   gap: 1.25rem;
 }
 
+.manage-heading,
+.manage-panel:last-of-type {
+  grid-column: 1 / -1;
+}
+
 .manage-heading {
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: 3rem;
   border-radius: 12px;
-  background: var(--ef-bg-black);
-  color: var(--ef-bg0);
+  color: var(--ef-bg-black);
 }
 
 .manage-heading h1 {
   margin-bottom: 0.5rem;
   color: inherit;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.75rem, 3vw, 3.5rem);
 }
 
 .manage-panel {
+  min-width: 0;
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--ef-bg4);
   border-radius: 12px;
@@ -45,7 +52,48 @@
 }
 
 .search_ctn {
-  flex: 1 1 38rem;
+  flex: 1 1 26rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search_ctn > label[for="search_type"] {
+  grid-column: 1;
+}
+
+.search_ctn > #search_type {
+  grid-column: 2;
+}
+
+.search_ctn > label[for="firstname"] {
+  grid-column: 1;
+}
+
+.search_ctn > #firstname {
+  grid-column: 2;
+}
+
+.search_ctn > label[for="lastname"] {
+  grid-column: 3;
+}
+
+.search_ctn > #lastname {
+  grid-column: 4;
+}
+
+.search_ctn > label[for="search_val"] {
+  grid-column: 1;
+}
+
+.search_ctn > #search_val {
+  grid-column: 2 / -1;
+}
+
+.manage-panel .form-ctn > .query-button {
+  align-self: end;
 }
 
 .manage-panel label {
@@ -91,9 +139,49 @@
 .manage-delete {
   border-color: var(--ef-red);
 }
-
+.manage-delete h2 {
+  padding-bottom: 1em;
+}
 .manage-delete p {
   margin-bottom: 1rem;
+}
+
+.manage-delete .delete-info summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.manage-delete .delete-info summary::-webkit-details-marker {
+  display: none;
+}
+
+.manage-delete .delete-info summary h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+
+.manage-delete .delete-info-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 30px;
+  background: var(--ef-red);
+  color: var(--ef-bg0);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.manage-delete .delete-info[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+.manage-delete .delete-info p {
+  color: var(--ef-red);
 }
 
 .manage-delete .query-button {
@@ -110,21 +198,19 @@
 .eoi-table {
   width: 100%;
   min-width: 1700px;
-  border-collapse: separate;
+  border-collapse: collapse;
   border-spacing: 0;
   background: var(--ef-bg0);
   font-size: 0.95rem;
-  line-height: 1.4;
 }
 
 .eoi-table th,
 .eoi-table td {
   padding: 0.75rem;
-  border-right: 1px solid var(--ef-bg4);
-  border-bottom: 1px solid var(--ef-bg4);
+  border: 1px solid var(--ef-bg5);
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+
 }
 
 .eoi-table th:last-child,
@@ -155,11 +241,36 @@
   font-size: inherit;
 }
 
+@media (max-width: 900px) {
+  .manage-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manage-panel {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 700px) {
-  .manage-panel .form-ctn,
-  .search_ctn {
+  .manage-panel .form-ctn {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .search_ctn {
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search_ctn > label[for="search_type"],
+  .search_ctn > #search_type,
+  .search_ctn > label[for="firstname"],
+  .search_ctn > #firstname,
+  .search_ctn > label[for="lastname"],
+  .search_ctn > #lastname,
+  .search_ctn > label[for="search_val"],
+  .search_ctn > #search_val {
+    grid-column: 1 / -1;
   }
 
   .manage-panel input,

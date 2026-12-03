@@ -225,8 +225,12 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
     </form>
     </section>
     <section class="manage-panel manage-delete" aria-labelledby="delete-heading">
-      <h2 id="delete-heading">Delete applications</h2>
-      <p>This deletes every application with the entered job reference.</p>
+      <details class="delete-info">
+        <summary>
+          <h2 id="delete-heading">Delete applications <span class="delete-info-badge">i</span></h2>
+        </summary>
+        <p>This deletes every application with the entered job reference.</p>
+      </details>
       <form class="form-ctn" method="GET" action="">
       <label for="jobref_to_del_eoi">Job reference</label>
       <input
@@ -240,7 +244,7 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
     </form>
     </section>
     <section class="manage-panel" aria-labelledby="applications-heading">
-      <h2 id="applications-heading">Applications</h2>
+      <h2 id="applications-heading">EOIs</h2>
     <div class="eois-table-ctn" role="region" aria-labelledby="applications-heading" tabindex="0">
       <table class="eoi-table">
         <thead>
