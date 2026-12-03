@@ -55,7 +55,7 @@
   flex: 1 1 26rem;
   min-width: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: auto max-content auto max-content auto minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
 }
@@ -65,7 +65,23 @@
 }
 
 .search_ctn > #search_type {
+  max-width: 100%;
   grid-column: 2;
+}
+
+.search_ctn > label[for="sort_by"] {
+  grid-column: 3;
+  padding-left: 1em;
+}
+
+.search_ctn > #sort_by {
+  grid-column: 4;
+  max-width: 11rem;
+}
+
+.search_ctn > #sort_dir {
+  grid-column: 5;
+  max-width: 10rem;
 }
 
 .search_ctn > label[for="firstname"] {
@@ -125,7 +141,7 @@
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: 6px;
-  background: #4b5a0d;
+  background: var(--ef-green-light);
   color: var(--ef-bg0);
   font: inherit;
   font-weight: 600;
@@ -185,7 +201,7 @@
 }
 
 .manage-delete .query-button {
-  background: #8c1d1b;
+  background: var(--ef-red-light);
 }
 
 .eois-table-ctn {

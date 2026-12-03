@@ -14,6 +14,25 @@ $status_to_update = [
   'eoi_id' => $_GET['status_matching_eoi_id'] ?? null,
   'status' => $_GET['status'] ?? null
 ];
+$allowed_sort_fields = [
+  'EOI_id', 'job_ref', 'first_name', 'last_name', 'DoB', 'sex',
+  'street_address', 'suburb_town', 'state', 'postcode', 'email',
+  'phone', 'other_skills', 'status'
+];
+
+$sort_dir_map = [
+  'ascending' => 'ASC',
+  'descending' => 'DESC'
+];
+$sort_by = is_string($_GET['sort_by'] ?? null) ? $_GET['sort_by'] : 'EOI_id';
+if (!in_array($sort_by, $allowed_sort_fields, true)) {
+  $sort_by = 'EOI_id';
+}
+$sort_dir = is_string($_GET['sort_dir'] ?? null) ? $_GET['sort_dir'] : 'ascending';
+if (!array_key_exists($sort_dir, $sort_dir_map)) {
+  $sort_dir = 'ascending';
+}
+
 $jobref_to_del_eoi = is_string($_GET['jobref_to_del_eoi'] ?? null)
   ? trim($_GET['jobref_to_del_eoi'])
   : '';
@@ -59,9 +78,6 @@ function _ud_eoi($action, $q_colv=[], $q_valv=[]){
         error_log($e->getMessage());
         throw $e;
   }
-  _fetch_db(
-    "SELECT * FROM eoi ORDER BY EOI_id"
-  );
 }
 
 // too lazy to write general fetch with all data type (i, d, s, b)
@@ -87,7 +103,16 @@ function _fetch_db($query, $q_filter=[]) {
     } 
 }
 
-function list_eois($filter=[]) {
+function list_eois($filter=[], $sort_by='EOI_id', $sort_dir='ASC') {
+  global $allowed_sort_fields;
+  if (!in_array($sort_by, $allowed_sort_fields, true)) {
+    $sort_by = 'EOI_id';
+  }
+  if (!in_array($sort_dir, ['ASC', 'DESC'], true)) {
+    $sort_dir = 'ASC';
+  }
+  $order = " ORDER BY {$sort_by} {$sort_dir}";
+
   $filter = array_map(
     fn($n) => trim((string)$n), $filter 
   );
@@ -97,13 +122,13 @@ function list_eois($filter=[]) {
       fn($a) => $a !== ''
     )
   );
-  $sel_query = fn($col) => "SELECT * FROM eoi WHERE {$col}";
+  $sel_query = fn($col) => "SELECT * FROM eoi WHERE {$col}{$order}";
 
   // instantly collapse if false checking is not checked first
   // match by true false statement so its O(n), but still, better than if spam
   return match ($filter_not_empty) {
     false => _fetch_db(
-    "SELECT * FROM eoi ORDER BY EOI_id"
+    "SELECT * FROM eoi{$order}"
     ),
 
     !empty($filter['firstname']) && !empty($filter['lastname']) =>
@@ -127,6 +152,7 @@ function list_eois($filter=[]) {
   };
 }
 
+// operation calls
 if (array_all($status_to_update, fn($i) => !empty($i)))
   _ud_eoi("u", 
   ["status", "EOI_id"], 
@@ -136,16 +162,22 @@ if (array_all($status_to_update, fn($i) => !empty($i)))
 if (!empty($jobref_to_del_eoi))
   _ud_eoi("d", ["job_ref"], [$jobref_to_del_eoi]);
 
-$eois = list_eois($filter_argv);
-$enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$eois = list_eois($filter_argv, $sort_by, $sort_dir_map[$sort_dir]);
+$enc_special_chars = fn($value) 
+  => htmlspecialchars(
+    (string)$value,
+    ENT_QUOTES, 
+    'UTF-8'
+  );
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <?php 
       $description = 'Admin management';   
-      include_once 'includes/header.inc'; 
+      include_once 'includes/header.inc';
+
+      echo disable_anim_on_(!empty($_GET)); 
     ?>
   </head>
 
@@ -154,8 +186,14 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
   <main class="manage-page">
     <div class="manage-shell">
     <header class="manage-heading">
-      <h1>Manage applications</h1>
-      <p>Welcome, <?= $enc_special_chars($_SESSION['login_username']) ?></p>
+      <h1 
+        class="revealTriggerSlideInX" 
+        style="transform: TranslateX(-100em);"
+      >Manage applications >>></h1>
+      <p 
+        class="revealTriggerSlideInX" 
+        style="transform: TranslateX(100em);"
+      ><<< Welcome, <?= $enc_special_chars($_SESSION['login_username']) ?></p>
     </header>
     <section class="manage-panel" aria-labelledby="search-heading">
       <h2 id="search-heading">Search applications</h2>
@@ -182,7 +220,62 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
           >Whole Name</option>
         </select>
 
+        <label for="sort_by">Sort by</label>
+        <select id="sort_by" name="sort_by" 
+          onchange="this.form.submit()">
+          <option value="EOI_id" 
+            <?= $sort_by === 'EOI_id' ? 'selected' : '' ?>
+          >EOI ID</option>
+          <option value="job_ref" 
+            <?= $sort_by === 'job_ref' ? 'selected' : '' ?>
+          >Job Ref</option>
+          <option value="first_name" 
+            <?= $sort_by === 'first_name' ? 'selected' : '' ?>
+          >First Name</option>
+          <option value="last_name" 
+            <?= $sort_by === 'last_name' ? 'selected' : '' ?>
+          >Last Name</option>
+          <option value="DoB" 
+            <?= $sort_by === 'DoB' ? 'selected' : '' ?>
+          >Date of Birth</option>
+          <option value="sex" 
+            <?= $sort_by === 'sex' ? 'selected' : '' ?>
+          >Sex</option>
+          <option value="street_address" 
+            <?= $sort_by === 'street_address' ? 'selected' : '' ?>
+          >Street Address</option>
+          <option value="suburb_town" 
+            <?= $sort_by === 'suburb_town' ? 'selected' : '' ?>
+          >Suburb/Town</option>
+          <option value="state" 
+            <?= $sort_by === 'state' ? 'selected' : '' ?>
+          >State</option>
+          <option value="postcode" 
+            <?= $sort_by === 'postcode' ? 'selected' : '' ?>
+          >Postcode</option>
+          <option value="email" 
+            <?= $sort_by === 'email' ? 'selected' : '' ?>
+          >Email</option>
+          <option value="phone" 
+            <?= $sort_by === 'phone' ? 'selected' : '' ?>
+          >Phone</option>
+          <option value="other_skills" 
+            <?= $sort_by === 'other_skills' ? 'selected' : '' ?>
+          >Other Skills</option>
+          <option value="status" 
+            <?= $sort_by === 'status' ? 'selected' : '' ?>
+          >Status</option>
+        </select>
 
+        <select id="sort_dir" name="sort_dir" 
+          onchange="this.form.submit()">
+          <option value="ascending"
+              <?= $sort_dir === 'ascending' ? 'selected' : '' ?>
+          >Ascending</option>
+          <option value="descending"
+              <?= $sort_dir === 'descending' ? 'selected' : '' ?>
+          >Descending</option>
+        </select>
         <!-- search inputs-->
         <?php if ($search_type === 'wholename'): ?>
           <!-- show two search bar if wholename is selected -->
@@ -204,7 +297,7 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
           />
         <?php else: ?>
           <!-- show only one search bar if other than wholename is selected -->
-          <label for="search_val">Search term</label>
+          <label for="search_val">Search</label>
           <input 
               id="search_val"
               type="search" 
@@ -219,7 +312,7 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
         type="submit" 
         name="update_type" 
         value="1"
-      ></button></noscript>
+      ></button>      </noscript>
 
       <button type="submit" class="query-button">Search</button>
     </form>
@@ -303,6 +396,15 @@ $enc_special_chars = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES,
                     value="<?= $enc_special_chars(
                       $filter_argv[$search_type] ?? '') 
                     ?>">
+                  <!-- preserve current sorting -->
+                  <input 
+                    type="hidden" 
+                    name="sort_by" 
+                    value="<?= $enc_special_chars($sort_by) ?>">
+                  <input 
+                    type="hidden" 
+                    name="sort_dir" 
+                    value="<?= $enc_special_chars($sort_dir) ?>">
                   <select 
                     name="status" 
                     aria-label="Status for EOI <?= $enc_special_chars($row['EOI_id']) ?>"
