@@ -33,8 +33,7 @@ expression-of-interest (EOI) management website.
 - `login.php` / `manage.php` - manager login and EOI management (view, search,
   sort, update status, delete by job reference)
 
-[!NOTE]
-
+> [!NOTE]
 > ## Updating About content
 
 > Update the `about.contributions` column directly in phpMyAdmin. For fresh
