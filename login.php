@@ -16,11 +16,13 @@
   <head>
     <?php
       $description = 'Login';
-      include_once 'includes/header.inc'
+      include_once 'includes/header.inc';
+      include_once 'settings.php'; 
+
+      echo disable_anim_on_($_SESSION['login_fail_count'] > 0);
+
     ?>
-    <style>
-      
-    </style>
+
   </head>
   <body>
     <main>

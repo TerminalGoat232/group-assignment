@@ -239,8 +239,8 @@ if (!empty($errors)) {
     </header>
  
     <main>
-        <h1>Application Received</h1>
         <div class="inform-ctn">
+          <h1>Application Received</h1>
           <p>Thank you, <?php echo escape($firstname); ?>.</p>
           <p>Your EOInumber is <strong><?php echo $eoi_id; ?></strong>.</p>
         </div>
