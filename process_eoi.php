@@ -223,7 +223,8 @@ if (!empty($errors)) {
   <?php
     $description = "COS10026 Web Technology Project - Application result";
     include_once "includes/header.inc";
-  ?>
+    ?>
+    <link rel="stylesheet" href="css/apply.css">
 </head>
 <body id="top">
  
@@ -240,9 +241,12 @@ if (!empty($errors)) {
  
     <main>
         <div class="inform-ctn">
-          <h1>Application Received</h1>
-          <p>Thank you, <?php echo escape($firstname); ?>.</p>
-          <p>Your EOInumber is <strong><?php echo $eoi_id; ?></strong>.</p>
+            <div class="confirm-card">
+                <div class="confirm-icon" aria-hidden="true">✓</div>
+                <h1>Application Received</h1>
+                <p>Thank you, <?php echo escape($firstname); ?>.</p>
+                <p>Your EOI number is <strong><?php echo $eoi_id; ?></strong>.</p>
+            </div>
         </div>
     </main>
  

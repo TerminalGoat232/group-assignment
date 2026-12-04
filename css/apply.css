@@ -113,3 +113,53 @@ footer {
 }
 
 .field-error { display: block; color: #c62828; }
+
+/* --- Application confirmation --- */
+.inform-ctn {
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+    padding: 2rem;
+}
+
+.confirm-card {
+    background-color: var(--ef-bg1);
+    border: 2px solid var(--ef-bg2);
+    border-radius: 10px;
+    box-shadow: 8px 8px 0 0 var(--ef-bg-black);
+    padding: 3rem 4rem;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+}
+
+.confirm-card h1 {
+    color: var(--ef-green);
+    margin-bottom: 1rem;
+}
+
+.confirm-card p {
+    color: var(--ef-fg);
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+}
+
+.confirm-card strong {
+    color: var(--ef-yellow);
+    font-size: 1.2em;
+}
+
+.confirm-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ef-green);
+    color: var(--ef-bg0);
+    font-size: 2rem;
+    font-weight: bold;
+    border-radius: 50%;
+}
