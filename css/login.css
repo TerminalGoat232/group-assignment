@@ -60,7 +60,7 @@ main {
 
 .form-label {
   display: block;
-  color: var(--ef-green);
+  color: var(--ef-fg);
   font-weight: 600;
   margin-bottom: 0.4em;
 }
