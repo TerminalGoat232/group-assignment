@@ -45,11 +45,11 @@
           class="styled-submit" 
           style="
           <?php if ($logged_in_diff_page): ?>
-            background-color:var(--ef-yellow-light);
+            background-color:var(--ef-yellow);
           <?php elseif ($logged_in): ?>
-            background-color:var(--ef-red-light);
+            background-color:var(--ef-red);
           <?php else: ?>
-            background-color:var(--ef-blue-light); 
+            background-color:var(--ef-blue); 
           <?php endif;?>
             font-size: 1em;
             margin-top: 0.1em;

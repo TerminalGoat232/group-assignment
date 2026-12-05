@@ -12,7 +12,7 @@
   
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <?php
       $description = 'Login';
@@ -37,21 +37,12 @@
         <label for="usr" class="form-label">
           Name
         </label>
-        <input 
-            type="text" 
-            placeholder="Your account username" 
-            name="usr"
-        />
+        <input type="text" id="usr" name="usr" placeholder="Your account username" />
         <br>
         <label for="pwd" class="form-label">
           Password
         </label>
-        <input 
-            type="password" 
-            placeholder="Your account password" 
-            name="pwd" 
-            
-        />
+        <input type="password" id="pwd" name="pwd" placeholder="Your account password" />
         <br>
           <button type="submit" class="login-confirm">
               Login
