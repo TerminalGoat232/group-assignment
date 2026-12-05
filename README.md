@@ -42,7 +42,7 @@ database, so only reimport it when you intend to start over.
 
 > [!WARNING]
 > The first assignment is archived, and you can find it on Assignment-1 branch.
-> It is currently being hosted as our github page instead of the assignment 2.
+> It is currently being hosted as our github page instead of the assignment 2 (Github does not support backend deployment).
 
 ## Links
 - GitHub: <https://github.com/terminalgoat232/group-assignment>
