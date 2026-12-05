@@ -40,7 +40,10 @@ installations, also edit the `INSERT INTO about` section in `sql/db.sql` so the
 shared file stays up to date. Note that importing `sql/db.sql` resets the
 database, so only reimport it when you intend to start over.
 
-## Links
+> [!WARNING]
+> The first assignment is archived, and you can find it on Assignment-1 branch.
+> It is currently being hosted as our github page instead of the assignment 2.
 
+## Links
 - GitHub: <https://github.com/terminalgoat232/group-assignment>
 - Jira: <https://student-team-axpqzj74.atlassian.net/jira/software/projects/AWPP1G/boards/3>
